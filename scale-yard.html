@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>LCB Scale Yard — All Models, True Scale (v1)</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#05080d;color:#eaf4ff;font-family:system-ui,-apple-system,sans-serif}
+#app{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+.panel{position:fixed;background:rgba(8,20,36,.92);border:1px solid #2b587f;border-radius:14px;padding:14px 16px;z-index:10;max-width:min(360px,92vw);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#info{top:12px;left:12px}#info h1{font-size:19px;margin:0 28px 6px 0}#info p{margin:0;font-size:13.5px;line-height:1.5;color:#bcd8f2}
+#menu{top:12px;right:12px;width:min(300px,92vw)}#menu h2{font-size:15px;margin:0 28px 8px 0;color:#ffd166;letter-spacing:.06em;text-transform:uppercase}
+.reduce{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:10px;border:1px solid #ffd166;background:#fff3d6;color:#17324f;font-size:22px;font-weight:800;line-height:1;cursor:pointer}
+.pill{position:fixed;z-index:10;border:1px solid #ffd166;background:rgba(8,20,36,.94);color:#ffd166;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;display:none}
+#infoPill{top:12px;left:12px}#menuPill{top:12px;right:12px}
+.grp{margin:10px 0 4px;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7fa8c9}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button.b{flex:1 1 auto;border:1px solid #2b587f;background:#10283f;color:#eaf4ff;border-radius:9px;padding:9px 10px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:40px}
+button.b:hover,button.b.on{border-color:#ffd166;color:#ffd166}
+#sel{left:12px;bottom:64px;font-size:13.5px;line-height:1.55}#sel b{color:#ffd166;font-size:15px}
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:11;display:flex;gap:6px;align-items:center}
+#bar button{border:1px solid #ffd166;background:rgba(8,20,36,.95);color:#ffd166;border-radius:999px;padding:11px 18px;font-weight:800;font-size:15px;cursor:pointer;min-height:46px}
+#vrBtn{position:fixed;right:12px;bottom:64px;z-index:11;border:2px solid #ffd166;background:#ffd166;color:#17324f;border-radius:12px;padding:14px 22px;font-weight:900;font-size:16px;cursor:pointer;display:none}
+#hideAll{position:fixed;left:12px;bottom:12px;z-index:11;border:1px solid #2b587f;background:rgba(8,20,36,.9);color:#bcd8f2;border-radius:999px;padding:10px 14px;font-weight:700;font-size:13px;cursor:pointer}
+#err{position:fixed;left:50%;transform:translateX(-50%);top:12px;z-index:20;background:#5a1420;border:1px solid #ff8fa3;color:#ffe3e8;border-radius:12px;padding:12px 16px;display:none;max-width:92vw;font-size:14px}
+@media(max-width:700px){#info{max-width:78vw}#sel{display:none}}
+</style></head><body>
+<div id="app"></div>
+<div id="err"></div>
+<div class="panel" id="info"><button class="reduce" data-p="info" aria-label="Reduce info panel">–</button>
+<h1>LCB Scale Yard v1</h1>
+<p>Every model in one yard, <b>true scale</b>. The station is 486 m across — everything else is parked in front of it. Drag any model to move it. Switch to <b>Tabletop compare</b> to see them side by side at the same size, with true sizes labelled.</p></div>
+<button class="pill" id="infoPill">+ Scale Yard</button>
+<div class="panel" id="menu"><button class="reduce" data-p="menu" aria-label="Reduce menu">–</button>
+<h2>Yard menu</h2>
+<div class="grp">Mode</div><div class="btns">
+<button class="b on" id="mTrue">True scale</button><button class="b" id="mTable">Tabletop compare</button></div>
+<div class="grp">Viewpoints</div><div class="btns">
+<button class="b" data-view="over">Overview</button><button class="b" data-view="ground">Ground level</button>
+<button class="b" data-view="hub">Station hub</button><button class="b" data-view="small">Brick &amp; Platform</button></div>
+<div class="grp">Arrange</div><div class="btns">
+<button class="b" id="lineUp">Line up by size</button><button class="b" id="resetLayout">Reset layout</button>
+<button class="b" id="presetPairs">Park in pairs</button><button class="b" id="presetHub">All at station hub</button></div>
+<div class="grp">Selected model</div><div class="btns">
+<button class="b" id="rotL">⟲ Rotate</button><button class="b" id="rotR">Rotate ⟳</button></div>
+<div class="grp">Display</div><div class="btns">
+<button class="b" id="quality">Quality: Balanced</button><button class="b" id="labelsBtn">Labels: On</button></div>
+<p style="font-size:12.5px;color:#7fa8c9;line-height:1.5;margin:10px 0 0">Desktop: drag model to move · drag empty space to orbit · scroll zoom · WASD/QE move.<br>Quest: trigger grabs &amp; moves a model, grip rotates it, left stick walks, right stick snap-turns.</p>
+</div>
+<button class="pill" id="menuPill">+ Menu</button>
+<div class="panel" id="sel"><button class="reduce" data-p="sel" aria-label="Reduce selection panel">–</button><div id="selText">Tap a model for its true size.</div></div>
+<button id="hideAll">Hide all panels</button>
+<div id="bar"><button id="zoomOut" aria-label="Zoom out">−</button><button id="fitBtn">◎ Center / Fit all</button><button id="zoomIn" aria-label="Zoom in">+</button></div>
+<button id="vrBtn">ENTER VR</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+var err=document.getElementById('err');
+if(innerWidth<700){['info','menu'].forEach(function(id){document.getElementById(id).style.display='none';
+ document.getElementById(id+'Pill').style.display='block';});}
+if(typeof THREE==='undefined'){err.style.display='block';err.textContent='Could not load the 3-D library. Check your connection and reload.';return;}
+var app=document.getElementById('app');
+var renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.xr.enabled=true;
+app.appendChild(renderer.domElement);
+var scene=new THREE.Scene();scene.background=new THREE.Color(0x05080d);
+scene.fog=new THREE.Fog(0x05080d,900,2600);
+var camera=new THREE.PerspectiveCamera(58,1,0.05,4000);
+var dolly=new THREE.Group();dolly.add(camera);scene.add(dolly);
+scene.add(new THREE.HemisphereLight(0xbcd8ff,0x141c28,0.6));
+var sun=new THREE.DirectionalLight(0xfff2d8,1.25);sun.position.set(300,420,260);scene.add(sun);
+var fill=new THREE.DirectionalLight(0x7fb2e8,0.35);fill.position.set(-260,140,-200);scene.add(fill);
+// stars
+(function(){var n=900,pos=new Float32Array(n*3);for(var i=0;i<n;i++){var r=1500,th=Math.random()*Math.PI*2,ph=Math.acos(Math.random()*1.6-0.6);
+pos[i*3]=r*Math.sin(ph)*Math.cos(th);pos[i*3+1]=Math.abs(r*Math.cos(ph))*0.7-60;pos[i*3+2]=r*Math.sin(ph)*Math.sin(th);}
+var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xcfe6ff,size:2.2,sizeAttenuation:false})));})();
+// shared materials (lightweight: few materials, low segments, no shadows)
+function M(c,r,m,e){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?0.55:r,metalness:m==null?0.55:m,emissive:e||0x000000});}
+var MAT={steel:M(0xb8c4d0,0.35,0.85),dark:M(0x2a3442,0.6,0.6),white:M(0xe8edf2,0.45,0.25),gold:M(0xd9a441,0.4,0.8),
+glass:M(0x123a55,0.15,0.4,0x0a2a44),orange:M(0xd96c2c,0.55,0.3),red:M(0xa83232,0.55,0.3),teal:M(0x2c8a8a,0.5,0.4),
+rock:M(0x6b6259,0.95,0.05),plasma:M(0xffb84d,0.3,0.1,0xff8c1a),suit:M(0xf2f2f2,0.7,0.05),line:new THREE.LineBasicMaterial({color:0xffd166})};
+function mesh(geo,mat,x,y,z){var o=new THREE.Mesh(geo,mat);o.position.set(x||0,y||0,z||0);return o;}
+function box(w,h,d,mat,x,y,z){return mesh(new THREE.BoxGeometry(w,h,d),mat,x,y,z);}
+function cyl(rt,rb,h,mat,x,y,z,seg){return mesh(new THREE.CylinderGeometry(rt,rb,h,seg||14),mat,x,y,z);}
+function sph(r,mat,x,y,z){return mesh(new THREE.SphereGeometry(r,14,10),mat,x,y,z);}
+function labelSprite(text,sub){
+ var c=document.createElement('canvas');c.width=512;c.height=sub?150:104;var x=c.getContext('2d');
+ x.fillStyle='rgba(8,20,36,0.88)';x.strokeStyle='#ffd166';x.lineWidth=4;
+ var r=22;x.beginPath();x.moveTo(r,4);x.lineTo(508-r,4);x.quadraticCurveTo(508,4,508,r);x.lineTo(508,c.height-r);
+ x.quadraticCurveTo(508,c.height,508-r,c.height);x.lineTo(r,c.height);x.quadraticCurveTo(4,c.height,4,c.height-r);
+ x.lineTo(4,r);x.quadraticCurveTo(4,4,r,4);x.closePath();x.fill();x.stroke();
+ x.fillStyle='#ffd166';x.font='800 44px system-ui,sans-serif';x.textAlign='center';x.fillText(text,256,58);
+ if(sub){x.fillStyle='#cfe2f5';x.font='600 34px system-ui,sans-serif';x.fillText(sub,256,112);}
+ var t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+ var s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));
+ s.renderOrder=5;return s;
+}
+// ground yard: disc, rings every 50 m with labels, centre cross
+(function(){
+ var disc=mesh(new THREE.CircleGeometry(420,48),M(0x0c1320,1,0),0,0,0);disc.rotation.x=-Math.PI/2;scene.add(disc);
+ var grid=new THREE.GridHelper(840,84,0x2b587f,0x1a2c42);grid.position.y=0.02;scene.add(grid);
+ for(var r=50;r<=400;r+=50){var pts=[];for(var a=0;a<=64;a++){var t=a/64*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(t)*r,0.05,Math.sin(t)*r));}
+  var ring=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x2b587f,transparent:true,opacity:0.7}));scene.add(ring);
+  var lb=labelSprite(r+' m');lb.scale.set(16,3.25,1);lb.position.set(r,2,0);lb.name='ringLabel';scene.add(lb);}
+})();
+function human(){var g=new THREE.Group();
+ g.add(cyl(0.16,0.19,0.75,MAT.suit,0,1.05,0,10));g.add(sph(0.17,MAT.gold,0,1.62,0));
+ g.add(cyl(0.07,0.07,0.7,MAT.suit,-0.11,0.35,0,8));g.add(cyl(0.07,0.07,0.7,MAT.suit,0.11,0.35,0,8));
+ g.add(box(0.34,0.5,0.18,MAT.white,0,1.12,-0.2));return g;}
+// ---- model builders (true metres, lightweight silhouettes) ----
+function buildStation(){var g=new THREE.Group();var spin=new THREE.Group();g.add(spin);g.userData.spin=spin;
+ spin.add(cyl(9,9,16,MAT.steel,0,0,0,20)).children;
+ spin.children[0].rotation.x=Math.PI/2;
+ spin.add(mesh(new THREE.TorusGeometry(14,1.6,8,28),MAT.dark,0,0,0));
+ for(var i=0;i<3;i++){var arm=new THREE.Group();arm.rotation.z=i*Math.PI*2/3;
+  arm.add(box(235,2.2,2.2,MAT.dark,125,0,0));
+  for(var h=0;h<4;h++){var hull=cyl(4.5,4.5,42,MAT.steel,52+h*46,0,7,16);hull.rotation.z=Math.PI/2;arm.add(hull);
+   var nose=mesh(new THREE.ConeGeometry(4.5,10,16),MAT.white,52+h*46+26,0,7);nose.rotation.z=-Math.PI/2;arm.add(nose);}
+  var T=box(16,34,14,MAT.white,243,0,0);arm.add(T);
+  arm.add(box(17,8,15,MAT.glass,243,9,0));arm.add(box(17,8,15,MAT.glass,243,-9,0));
+  [40,92,150,200].forEach(function(d){arm.add(box(3,7,7,MAT.teal,d,0,0));});
+  spin.add(arm);}
+ return g;}
+function buildTunnel(){var g=new THREE.Group();var L=30;
+ var shell=mesh(new THREE.CylinderGeometry(1.83,1.83,L,20,1,true,Math.PI*0.08,Math.PI*1.35),
+   new THREE.MeshStandardMaterial({color:0x8a7f72,roughness:0.9,metalness:0.1,side:THREE.DoubleSide}),0,1.83,0);
+ shell.rotation.z=Math.PI/2;g.add(shell);
+ for(var i=0;i<=10;i++){var ring=mesh(new THREE.TorusGeometry(1.83,0.07,6,20),MAT.rock,-L/2+i*3,1.83,0);ring.rotation.y=Math.PI/2;g.add(ring);}
+ g.add(box(L,0.12,2.6,MAT.dark,0,0.32,0));
+ [-1,0,1].forEach(function(z){g.add(box(L,0.1,0.12,MAT.steel,0,0.46,z*0.85));});
+ for(var b=0;b<4;b++){g.add(box(2,0.7,1.2,MAT.orange,-11+b*7,0.85,0));}
+ var car=box(7.7,0.5,1.95,MAT.teal,6,1.15,0);g.add(car);
+ for(var s=0;s<5;s++)g.add(box(1.4,0.23,1.9,MAT.rock,3.4+s*1.5,1.55,0));
+ var rope=cyl(0.03,0.03,L,MAT.gold,0,3.2,0,6);rope.rotation.z=Math.PI/2;g.add(rope);
+ return g;}
+function buildSpider(){var g=new THREE.Group();
+ g.add(sph(3.2,MAT.steel,0,7.6,0));g.add(cyl(3.4,3.8,2.2,MAT.dark,0,5.2,0,16));
+ [-4.6,4.6].forEach(function(x){var t=cyl(3.5,3.5,10,MAT.white,x,6.4,0,18);t.rotation.x=Math.PI/2;g.add(t);
+  g.add(sph(3.5,MAT.white,x,6.4,5));g.add(sph(3.5,MAT.white,x,6.4,-5));});
+ for(var i=0;i<6;i++){var a=i/6*Math.PI*2,x=Math.cos(a)*9.175,z=Math.sin(a)*9.175;
+  var bell=mesh(new THREE.ConeGeometry(1.15,2.4,14,1,true),MAT.dark,x,1.6,z);bell.rotation.x=Math.PI;g.add(bell);
+  var leg=cyl(0.14,0.14,8.6,MAT.steel,x*0.82,4.4,z*0.82,8);
+  leg.rotation.z=Math.cos(a)*0.42;leg.rotation.x=-Math.sin(a)*0.42;g.add(leg);
+  g.add(cyl(0.8,0.95,0.22,MAT.dark,x*1.02,0.12,z*1.02,12));}
+ g.add(box(4.4,2.4,3,MAT.orange,0,3.1,0));
+ return g;}
+function buildHelios(){var g=new THREE.Group();
+ var cab=cyl(2.35,2.35,2.2,MAT.white,0,3.6,0,18);g.add(cab);
+ g.add(mesh(new THREE.SphereGeometry(2.35,18,8,0,Math.PI*2,0,Math.PI/2),MAT.steel,0,4.7,0));
+ g.add(box(1.1,0.7,0.15,MAT.glass,0,3.9,2.32));
+ var tank=cyl(2.25,2.25,1.9,MAT.teal,0,1.95,0,18);g.add(tank);
+ g.add(mesh(new THREE.SphereGeometry(2.25,18,8,0,Math.PI*2,0,Math.PI/2),MAT.teal,0,2.9,0));
+ var bell=mesh(new THREE.ConeGeometry(0.85,1.7,14,1,true),MAT.dark,0,0.55,0);bell.rotation.x=Math.PI;g.add(bell);
+ for(var i=0;i<4;i++){var a=i/4*Math.PI*2+0.78,x=Math.cos(a)*2.9,z=Math.sin(a)*2.9;
+  var leg=cyl(0.09,0.09,3.4,MAT.steel,x*0.85,1.6,z*0.85,8);
+  leg.rotation.z=Math.cos(a)*0.5;leg.rotation.x=-Math.sin(a)*0.5;g.add(leg);
+  g.add(cyl(0.42,0.5,0.14,MAT.dark,x,0.08,z,10));}
+ return g;}
+function buildPlatform(){var g=new THREE.Group();
+ g.add(box(6.8,0.55,3.0,MAT.dark,0,0.28,0));
+ for(var i=0;i<4;i++)for(var j=0;j<4;j++)g.add(box(0.34,0.3,0.34,MAT.teal,-2.4+i*1.6,0.16,-1.05+j*0.7));
+ var body=mesh(new THREE.SphereGeometry(1,20,14),MAT.steel,0,1.45,0);body.scale.set(3.4,0.95,1.5);g.add(body);
+ var glass=mesh(new THREE.SphereGeometry(1,20,10),MAT.glass,0,1.72,0);glass.scale.set(3.15,0.62,1.52);g.add(glass);
+ g.add(box(0.12,0.18,2.2,MAT.plasma,3.38,1.05,0));
+ g.add(box(0.5,1.5,1.1,MAT.dark,-3.25,1.15,0));
+ return g;}
+function buildBrick(){var g=new THREE.Group();
+ g.add(box(0.34,0.48,0.34,MAT.dark,0,0.24,0));
+ g.add(box(0.38,0.07,0.38,MAT.steel,0,0.5,0));
+ var win=cyl(0.1,0.1,0.03,MAT.plasma,0,0.34,0.18,14);win.rotation.x=Math.PI/2;g.add(win);
+ [-0.2,0.2].forEach(function(x){g.add(box(0.03,0.34,0.3,MAT.teal,x,0.24,0));});
+ return g;}
+var DEFS=[
+ {id:'station',name:'L1 Station',sub:'486 m across · arms 243 m',build:buildStation,maxDim:520,foot:520,h:520,
+  info:'<b>L1 Three Gravity Arms Station</b><br>486 m tip to tip · arms 243 m · spins 1.92 rpm<br>About 1,000 Lift Bricks long. Habitat modules at the arm tips sit at 1 g.',
+  home:[0,262,-330],tableY:1.05},
+ {id:'spider',name:'Cargo Spider',sub:'18.35 m across bells · ~122.5 t',build:buildSpider,maxDim:18.35,foot:18.35,h:11,
+  info:'<b>Cargo Spider</b><br>18.35 m across engine bells · Ø7.0 m tanks · ~122.5 t cargo landed (Register 25)',
+  home:[-46,0,26],tableY:0},
+ {id:'helios',name:'Helios Lander',sub:'cabin 4.7 m · 4 crew',build:buildHelios,maxDim:6.4,foot:6.4,h:7,
+  info:'<b>Helios-Style Lander</b><br>Cabin 4.7 m wide · 4 crew, 10 days · tank 4.5 × 1.9 m · Δv 4,130 m/s with 15 t propellant',
+  home:[-20,0,34],tableY:0},
+ {id:'tunnel',name:'Coil Haul Tunnel',sub:'3.66 m bore · 30 m section shown',build:buildTunnel,maxDim:30,foot:30,h:3.66,
+  info:'<b>Coil Haul Tunnel section</b><br>3.66 m bore · 30 m of the 610 m level loop shown · liner 7.0 t/m · ~1 kW haulage',
+  home:[4,0,30],tableY:0},
+ {id:'platform',name:'Lift Platform',sub:'6.8 × 3.0 × 2.3 m',build:buildPlatform,maxDim:6.8,foot:6.8,h:2.4,
+  info:'<b>Lift Platform</b><br>6.8 × 3.0 × 2.3 m · 16 self-powered Lift Bricks in the skateboard · gross ~1,553 kg, crew of 4<br><i>Thrust conditional on the Mills premise.</i>',
+  home:[30,0,36],tableY:0},
+ {id:'brick',name:'Lift Brick',sub:'0.34 × 0.34 × 0.48 m',build:buildBrick,maxDim:0.54,foot:0.4,h:0.54,
+  info:'<b>Lift Brick</b><br>0.34 × 0.34 × 0.48 m · ~25 kg · predicted 154 kgf at Nominal<br><i>Thrust conditional on the Mills premise; E-Cat figures are vendor claims.</i>',
+  home:[36.5,0,36],tableY:0}
+];
+var models={};
+DEFS.forEach(function(d){
+ var grp=new THREE.Group();var inner=d.build();grp.add(inner);
+ grp.position.set(d.home[0],d.home[1],d.home[2]);
+ grp.traverse(function(o){o.userData.modelId=d.id;});
+ var lb=labelSprite(d.name,d.sub);scene.add(lb);
+ var dim=new THREE.Group();
+ var pts=[new THREE.Vector3(-0.5,0,0),new THREE.Vector3(0.5,0,0)];
+ dim.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),MAT.line));
+ [-0.5,0.5].forEach(function(x){var tp=[new THREE.Vector3(x,-0.04,0),new THREE.Vector3(x,0.04,0)];
+  dim.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(tp),MAT.line));});
+ scene.add(dim);scene.add(grp);
+ models[d.id]={def:d,grp:grp,inner:inner,label:lb,dim:dim,scale:1,rotY:0};
+});
+// human references (true scale only)
+var humans=new THREE.Group();
+[[33.5,38.5],[ -14,40],[-34,38]].forEach(function(p){var h=human();h.position.set(p[0],0,p[1]);humans.add(h);});
+var hLab=labelSprite('Human','1.8 m');hLab.scale.set(7,2.05,1);hLab.position.set(33.5,3.4,38.5);humans.add(hLab);
+scene.add(humans);
+var mode='true',labelsOn=true,selected=null;
+function layoutLabels(){
+ DEFS.forEach(function(d){var m=models[d.id];
+  var top=(mode==='true'?d.h*m.scale:2*(d.h/d.maxDim));
+  var w=mode==='true'?Math.max(10,Math.min(90,d.maxDim*0.34)):2.6;
+  m.label.scale.set(w,w*150/512,1);
+  m.label.position.set(m.grp.position.x,m.grp.position.y+top+(mode==='true'?Math.max(2.2,d.h*0.09):0.55),m.grp.position.z);
+  m.label.visible=labelsOn;
+  var fw=(mode==='true'?d.foot:2*(d.foot/d.maxDim));
+  m.dim.scale.set(fw,mode==='true'?Math.max(1,d.h*0.05):0.35,1);
+  m.dim.position.set(m.grp.position.x,m.grp.position.y+0.06,m.grp.position.z+(mode==='true'?d.foot*0.42:1.35));
+  m.dim.rotation.y=m.rotY;m.dim.visible=labelsOn&&(mode==='table'||d.foot<100);
+ });
+ humans.visible=(mode==='true');
+ scene.traverse(function(o){if(o.name==='ringLabel')o.visible=labelsOn&&mode==='true';});
+}
+function setMode(m){mode=m;
+ document.getElementById('mTrue').classList.toggle('on',m==='true');
+ document.getElementById('mTable').classList.toggle('on',m==='table');
+ if(m==='true'){DEFS.forEach(function(d){var md=models[d.id];md.scale=1;md.grp.scale.set(1,1,1);
+   md.grp.position.set(d.home[0],d.home[1],d.home[2]);md.rotY=0;md.grp.rotation.y=0;});
+  az=0.1;setView(0,95,-90,560,1.12);
+ }else{var order=['brick','platform','helios','spider','tunnel','station'];
+  order.forEach(function(id,i){var md=models[id],d=md.def;md.scale=2/d.maxDim;
+   md.grp.scale.set(md.scale,md.scale,md.scale);
+   md.grp.position.set(-7.5+i*3,d.tableY*md.scale,0);md.rotY=0;md.grp.rotation.y=0;});
+  setView(0,1.2,0,14,1.02);}
+ layoutLabels();updateSel();
+}
+// camera orbit (flat) — fixed centre of rotation with gold dot
+var target=new THREE.Vector3(0,40,60),dist=430,az=0.12,pol=0.32;
+var centreDot=sph(0.5,new THREE.MeshBasicMaterial({color:0xffd166}),0,0,0);scene.add(centreDot);
+function setView(x,y,z,d,p){target.set(x,y,z);dist=d;if(p!=null)pol=p;applyCam();}
+function applyCam(){pol=Math.max(0.03,Math.min(1.52,pol));dist=Math.max(0.6,Math.min(1400,dist));
+ camera.position.set(target.x+dist*Math.sin(pol)*Math.sin(az),target.y+dist*Math.cos(pol),target.z+dist*Math.sin(pol)*Math.cos(az));
+ camera.lookAt(target);centreDot.position.copy(target);
+ var s=Math.max(0.12,dist*0.004);centreDot.scale.set(s,s,s);centreDot.visible=!renderer.xr.isPresenting;}
+function fitAll(){if(mode==='true')setView(0,60,-60,640,0.5);else setView(0,1.2,0,14,1.02);}
+// selection + drag on ground plane
+var ray=new THREE.Raycaster(),ptr=new THREE.Vector2(),dragging=null,dragOff=new THREE.Vector3(),orbiting=false,lastX=0,lastY=0,pinchD=0;
+var selText=document.getElementById('selText');
+function updateSel(){if(!selected){selText.innerHTML='Tap a model for its true size. Drag it to move it around the yard.';return;}
+ var d=models[selected].def;
+ var ratio=(d.maxDim/0.54);
+ selText.innerHTML=d.info+'<br><span style="color:#7fa8c9">Longest dimension ≈ '+ratio.toLocaleString(undefined,{maximumFractionDigits:ratio<10?1:0})+' Lift Bricks · '+(d.maxDim/1.8).toLocaleString(undefined,{maximumFractionDigits:1})+' human heights</span>';}
+function pick(cx,cy){ptr.x=(cx/innerWidth)*2-1;ptr.y=-(cy/innerHeight)*2+1;ray.setFromCamera(ptr,camera);
+ var hits=ray.intersectObjects(DEFS.map(function(d){return models[d.id].grp;}),true);
+ return hits.length?hits[0].object.userData.modelId:null;}
+function groundPoint(cx,cy){ptr.x=(cx/innerWidth)*2-1;ptr.y=-(cy/innerHeight)*2+1;ray.setFromCamera(ptr,camera);
+ var t=-ray.ray.origin.y/ray.ray.direction.y;if(!isFinite(t)||t<0)return null;
+ return ray.ray.origin.clone().add(ray.ray.direction.clone().multiplyScalar(t));}
+var el=renderer.domElement,pointers={};
+el.addEventListener('pointerdown',function(e){pointers[e.pointerId]=[e.clientX,e.clientY];
+ if(Object.keys(pointers).length===2){var p=Object.values(pointers);pinchD=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);dragging=null;orbiting=false;return;}
+ var id=pick(e.clientX,e.clientY);
+ if(id){selected=id;updateSel();dragging=id;var gp=groundPoint(e.clientX,e.clientY);
+  if(gp)dragOff.copy(models[id].grp.position).sub(gp);}
+ else{orbiting=true;lastX=e.clientX;lastY=e.clientY;}
+ el.setPointerCapture(e.pointerId);});
+el.addEventListener('pointermove',function(e){if(pointers[e.pointerId])pointers[e.pointerId]=[e.clientX,e.clientY];
+ if(Object.keys(pointers).length===2){var p=Object.values(pointers);var d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);
+  if(pinchD)dist*=pinchD/d;pinchD=d;applyCam();return;}
+ if(dragging){var gp=groundPoint(e.clientX,e.clientY);if(gp){var m=models[dragging];
+   m.grp.position.x=gp.x+dragOff.x;m.grp.position.z=gp.z+dragOff.z;layoutLabels();}}
+ else if(orbiting){az-=(e.clientX-lastX)*0.005;pol-=(e.clientY-lastY)*0.005;lastX=e.clientX;lastY=e.clientY;applyCam();}});
+function endPtr(e){delete pointers[e.pointerId];dragging=null;orbiting=false;pinchD=0;}
+el.addEventListener('pointerup',endPtr);el.addEventListener('pointercancel',endPtr);
+el.addEventListener('wheel',function(e){e.preventDefault();dist*=e.deltaY>0?1.12:0.89;applyCam();},{passive:false});
+var keys={};addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='h')toggleHide();});
+addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
+// buttons
+function on(id,fn){document.getElementById(id).addEventListener('click',fn);}
+on('mTrue',function(){setMode('true');});on('mTable',function(){setMode('table');});
+on('fitBtn',fitAll);on('zoomIn',function(){dist*=0.75;applyCam();});on('zoomOut',function(){dist*=1.33;applyCam();});
+document.querySelectorAll('[data-view]').forEach(function(b){b.addEventListener('click',function(){
+ var v=b.getAttribute('data-view');
+ if(mode==='table'&&v!=='over'){setMode('true');}
+ if(v==='over')fitAll();
+ else if(v==='ground'){az=0.5;setView(28,1.7,36,26,1.42);}
+ else if(v==='hub'){az=0.25;setView(0,262,-330,190,1.25);}
+ else if(v==='small'){az=0.6;setView(34,0.8,36,13,1.25);}
+});});
+on('lineUp',function(){var order=DEFS.slice().sort(function(a,b){return a.maxDim-b.maxDim;});
+ if(mode==='table'){setMode('table');return;}
+ var x=-90;order.forEach(function(d){var m=models[d.id];
+  if(d.id==='station'){m.grp.position.set(0,262,-330);}
+  else{m.grp.position.set(x+d.foot/2,0,44);x+=d.foot+14;}
+  m.rotY=0;m.grp.rotation.y=0;});
+ layoutLabels();setView(-10,10,30,300,1.05);});
+on('resetLayout',function(){setMode(mode);});
+on('presetPairs',function(){if(mode==='table')setMode('true');
+ models.brick.grp.position.set(36.5,0,36);models.platform.grp.position.set(30,0,36);
+ models.helios.grp.position.set(-24,0,34);models.spider.grp.position.set(-40,0,26);
+ models.tunnel.grp.position.set(2,0,44);layoutLabels();setView(0,6,34,120,1.1);});
+on('presetHub',function(){if(mode==='table')setMode('true');
+ var spots={spider:[-60,262,-300],helios:[-24,262,-292],tunnel:[16,260,-296],platform:[44,262,-300],brick:[52,262,-300]};
+ Object.keys(spots).forEach(function(id){var s=spots[id];models[id].grp.position.set(s[0],s[1],s[2]);});
+ layoutLabels();az=0.15;setView(0,262,-310,300,1.2);});
+function rotateSel(a){if(!selected)return;var m=models[selected];m.rotY+=a;m.grp.rotation.y=m.rotY;layoutLabels();}
+on('rotL',function(){rotateSel(Math.PI/12);});on('rotR',function(){rotateSel(-Math.PI/12);});
+var quality='Balanced';
+on('quality',function(){quality=quality==='Balanced'?'High':'Balanced';
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,quality==='High'?2:1.25));
+ this.textContent='Quality: '+quality;resize();});
+on('labelsBtn',function(){labelsOn=!labelsOn;this.textContent='Labels: '+(labelsOn?'On':'Off');layoutLabels();});
+// panel reduce / master hide
+var hidden=false;
+document.querySelectorAll('.reduce').forEach(function(b){b.addEventListener('click',function(){
+ var p=b.getAttribute('data-p');document.getElementById(p).style.display='none';
+ var pill=document.getElementById(p+'Pill');if(pill)pill.style.display='block';});});
+[['infoPill','info'],['menuPill','menu']].forEach(function(pair){
+ document.getElementById(pair[0]).addEventListener('click',function(){
+  document.getElementById(pair[1]).style.display='block';this.style.display='none';});});
+function toggleHide(){hidden=!hidden;
+ ['info','menu','sel'].forEach(function(id){document.getElementById(id).style.display=hidden?'none':'block';});
+ document.getElementById('infoPill').style.display='none';document.getElementById('menuPill').style.display='none';
+ document.getElementById('hideAll').textContent=hidden?'Show panels':'Hide all panels';}
+on('hideAll',toggleHide);
+if(innerWidth<700){document.getElementById('info').style.display='none';document.getElementById('infoPill').style.display='block';
+ document.getElementById('menu').style.display='none';document.getElementById('menuPill').style.display='block';}
+// WebXR: enter, controllers grab/rotate, sticks walk + snap turn
+var vrBtn=document.getElementById('vrBtn');
+if(navigator.xr&&navigator.xr.isSessionSupported){navigator.xr.isSessionSupported('immersive-vr').then(function(ok){
+ if(ok){vrBtn.style.display='block';}}).catch(function(){});}
+vrBtn.addEventListener('click',function(){
+ navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']}).then(function(s){
+  renderer.xr.setReferenceSpaceType('local-floor');renderer.xr.setSession(s);
+  dolly.position.set(0,0,70);dolly.rotation.set(0,0,0);
+ }).catch(function(e){err.style.display='block';err.textContent='Could not enter VR: '+e.message;});});
+var controllers=[],grabbed=null,snapReady=true;
+for(var ci=0;ci<2;ci++){(function(idx){
+ var c=renderer.xr.getController(idx);
+ var lineGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-1)]);
+ var line=new THREE.Line(lineGeo,new THREE.LineBasicMaterial({color:0xffd166}));line.scale.z=60;c.add(line);
+ c.addEventListener('selectstart',function(){
+  var m=new THREE.Matrix4().extractRotation(c.matrixWorld);
+  ray.ray.origin.setFromMatrixPosition(c.matrixWorld);
+  ray.ray.direction.set(0,0,-1).applyMatrix4(m);
+  var hits=ray.intersectObjects(DEFS.map(function(d){return models[d.id].grp;}),true);
+  if(hits.length){grabbed=hits[0].object.userData.modelId;selected=grabbed;updateSel();}
+ });
+ c.addEventListener('selectend',function(){grabbed=null;});
+ dolly.add(c);controllers.push(c);
+})(ci);}
+function xrMove(dt){
+ if(!renderer.xr.isPresenting)return;
+ var session=renderer.xr.getSession();if(!session)return;
+ var speed=mode==='true'?26:2.2;
+ session.inputSources.forEach(function(src,idx){
+  if(!src.gamepad)return;var ax=src.gamepad.axes;if(ax.length<4)return;
+  var x=ax[2],y=ax[3];var dz=0.18;
+  x=Math.abs(x)<dz?0:x;y=Math.abs(y)<dz?0:y;
+  if(src.handedness==='left'&&(x||y)){
+   var yaw=Math.atan2(-camera.matrixWorld.elements[8],-camera.matrixWorld.elements[10]);
+   var fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
+   dolly.position.x+=(fx*-y+rx*x)*speed*dt;dolly.position.z+=(fz*-y+rz*x)*speed*dt;
+  }
+  if(src.handedness==='right'){
+   if(Math.abs(x)>0.65&&snapReady){dolly.rotation.y-=Math.sign(x)*Math.PI/6;snapReady=false;}
+   if(Math.abs(x)<0.3)snapReady=true;
+   if(y)dolly.position.y-=y*speed*0.7*dt;
+  }
+  // grip (button 1) rotates grabbed/selected model
+  if(src.gamepad.buttons[1]&&src.gamepad.buttons[1].pressed&&selected)rotateSel(dt*0.9*(idx?1:-1));
+ });
+ // grabbed model follows controller ray to ground plane
+ if(grabbed){var c=controllers[0];
+  var m=new THREE.Matrix4().extractRotation(c.matrixWorld);
+  ray.ray.origin.setFromMatrixPosition(c.matrixWorld);
+  ray.ray.direction.set(0,0,-1).applyMatrix4(m);
+  var baseY=models[grabbed].grp.position.y;
+  var t=(baseY-ray.ray.origin.y)/ray.ray.direction.y;
+  if(isFinite(t)&&t>0){var p=ray.ray.origin.clone().add(ray.ray.direction.clone().multiplyScalar(t));
+   models[grabbed].grp.position.x=p.x;models[grabbed].grp.position.z=p.z;layoutLabels();}}
+}
+function resize(){var w=innerWidth,h=innerHeight;renderer.setSize(w,h,true);camera.aspect=w/h;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+setMode('true');updateSel();
+var clock=new THREE.Clock();
+renderer.setAnimationLoop(function(){
+ var dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime;
+ var spin=models.station.inner.userData.spin;if(spin)spin.rotation.z=t*0.021; // slowed from true 1.92 rpm for viewing
+ if(!renderer.xr.isPresenting){
+  var sp=dist*0.55*dt,fwd=new THREE.Vector3(target.x-camera.position.x,0,target.z-camera.position.z).normalize();
+  var right=new THREE.Vector3(-fwd.z,0,fwd.x),mv=new THREE.Vector3();
+  if(keys['w'])mv.add(fwd);if(keys['s'])mv.sub(fwd);if(keys['d'])mv.add(right);if(keys['a'])mv.sub(right);
+  if(keys['e'])mv.y+=1;if(keys['q'])mv.y-=1;
+  if(mv.lengthSq()){mv.normalize().multiplyScalar(sp);target.add(mv);applyCam();}
+ }
+ xrMove(dt);
+ renderer.render(scene,camera);
+});
+})();
+</script></body></html>
