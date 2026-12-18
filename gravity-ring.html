@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Gravity Ring — 1 g City VR v2</title>
+<title>Gravity Ring — 1 g City VR v3</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#05080d;color:#eaf4ff;font-family:system-ui,-apple-system,sans-serif}
 #app{position:fixed;inset:0}#app canvas{width:100%;height:100%;display:block;touch-action:none}
@@ -27,13 +27,21 @@
 #err{position:fixed;inset:32% 8% auto;display:none;background:#3a1414;border:1px solid #c66;border-radius:12px;padding:16px;z-index:30}
 input[type=range]{width:100%}
 .small{font-size:12px;color:#7fa8c9;line-height:1.5}
-@media(max-width:700px){#lod{display:none}#info{max-width:78vw}#hideAll{bottom:66px}#vrBtn{bottom:66px}#bar button{padding:9px 11px;font-size:13px}}
+#scaleInset{position:fixed;left:50%;transform:translateX(-50%);bottom:64px;z-index:9;width:min(560px,94vw);background:rgba(8,20,36,.88);border:1px solid #2b587f;border-radius:12px;padding:9px 14px 11px;color:#cfe2f5;font-size:12.5px;line-height:1.45;text-align:center}
+#scaleInset b{color:#ffd166}
+#unroll{position:relative;height:10px;background:#1b3a5c;border:1px solid #2b587f;border-radius:5px;margin:7px 0 4px;overflow:hidden}
+#unrollSeg{position:absolute;left:0;top:0;bottom:0;width:2.8%;background:#ffd166}
+#unrollLab{display:flex;justify-content:space-between;font-size:11px;color:#8fb6d9}
+@media(max-width:700px){#scaleInset{bottom:118px;font-size:11.5px}#lod{display:none}#info{max-width:78vw}#hideAll{bottom:66px}#vrBtn{bottom:66px}#bar button{padding:9px 11px;font-size:13px}}
 </style></head><body>
 <div id="app"></div><div id="err"></div>
 <div id="lod">Detail: far</div>
+<div id="scaleInset"><b>True scale:</b> tube cross-section 38.4 × 25.6 m (126 × 84 ft) against 1,389 m (4,556 ft) around — depth is <b>2.8%</b> of circumference.
+<div id="unroll"><div id="unrollSeg"></div></div>
+<div id="unrollLab"><span>▲ 38.4 m tube depth, unrolled</span><span>circumference 1,389 m →</span></div></div>
 <div class="panel" id="info"><button class="reduce" data-p="info" aria-label="Reduce info panel">–</button>
-<h1>Gravity Ring v2</h1><p>The 1 g city, Era 3 — 442 m (1,450 ft) across at mid-deck, circumference 1,389 m (4,556 ft). The drum band is only 38.4 m (126 ft) deep radially — 2.8% of the circumference — and 25.6 m (84 ft) tall, so it reads as a thin ring. 9 decks, 2 rpm, about 300 m underground. Zoom from the whole city down to one street.</p></div>
-<button class="pill" id="infoPill">+ Gravity Ring v2</button>
+<h1>Gravity Ring v3</h1><p>The 1 g city, Era 3 — 442 m (1,450 ft) across at mid-deck, circumference 1,389 m (4,556 ft). The drum band is only 38.4 m (126 ft) deep radially — 2.8% of the circumference — and 25.6 m (84 ft) tall, so it reads as a thin ring. 9 decks, 2 rpm, about 300 m underground. Zoom from the whole city down to one street.</p></div>
+<button class="pill" id="infoPill">+ Gravity Ring v3</button>
 <div class="panel" id="menu"><button class="reduce" data-p="menu" aria-label="Reduce menu">–</button>
 <div class="grp" style="margin-top:0">Guided path</div><div class="btns">
 <button class="b" id="tourBtn">▶ Start guided path</button></div>
@@ -46,12 +54,12 @@ input[type=range]{width:100%}
 <button class="b" id="spinBtn">Spin: slowed</button></div>
 <div class="grp">Display</div><div class="btns">
 <button class="b" id="qualityBtn">Quality: Balanced</button><button class="b" id="labelsBtn">Labels: On</button>
-<button class="b" id="rockBtn">Rock wedge: On</button><button class="b" id="farmBtn">Farm rings: Off</button></div>
+<button class="b" id="rockBtn">Rock wedge: Auto</button><button class="b" id="farmBtn">Farm rings: Off</button></div>
 <div class="grp">Cutaway</div>
 <label class="small">Drum skin transparency</label><input type="range" id="skinRange" min="0" max="100" value="0">
 <label class="small">Rock transparency</label><input type="range" id="rockRange" min="0" max="100" value="20">
 <div class="grp">Sources &amp; conflicts</div>
-<p class="small">Register 22 July geometry (Complete Statement §9.4), confirmed unchanged in the 16 Nov Register 25 book; built on the 17 Nov interactive model. Population 4,800–7,500 is <b>unbooked</b> — withheld in the newest book pending recompute. Clear rock below Coil City: 44 m in §9.4 vs 65.6 m by 14 Nov arithmetic — unresolved. Registers 26–29 and the Gravity Ring Rev 2 paper are Google Docs not yet readable, so post-16 Nov changes are unverified. Farm rings and deck layouts are working, not locked. Detail street furniture is illustrative; deck, home and street dimensions are from the documents. <b>v2 scale audit:</b> drum geometry was already exact (inner radius 201.8 m, outer 240.2 m, axial 25.6 m); v1 looked thick because the rock was drawn as a solid 86 m × 38 m annulus and farm bands 28 m wide out to 848 m across. v2 shows rock as a cutaway wedge with ~1–2 m clearance around the canted drum (clearance illustrative — tunnel thickness is not on record), farm/warm rings off by default and narrowed, and dimension lines in overview.</p>
+<p class="small">Register 22 July geometry (Complete Statement §9.4), confirmed unchanged in the 16 Nov Register 25 book; built on the 17 Nov interactive model. Population 4,800–7,500 is <b>unbooked</b> — withheld in the newest book pending recompute. Clear rock below Coil City: 44 m in §9.4 vs 65.6 m by 14 Nov arithmetic — unresolved. Registers 26–29 and the Gravity Ring Rev 2 paper are Google Docs not yet readable, so post-16 Nov changes are unverified. Farm rings and deck layouts are working, not locked. Detail street furniture is illustrative; deck, home and street dimensions are from the documents. <b>v3 presentation:</b> geometry unchanged from v2; overview is now telephoto (30° FOV from ~1,500 m) so the near side no longer balloons, and far view shows only the drum tube plus dimension lines — hub, spokes, tracks, stations and rock appear as you zoom in. <b>v2 scale audit:</b> drum geometry was already exact (inner radius 201.8 m, outer 240.2 m, axial 25.6 m); v1 looked thick because the rock was drawn as a solid 86 m × 38 m annulus and farm bands 28 m wide out to 848 m across. v2 shows rock as a cutaway wedge with ~1–2 m clearance around the canted drum (clearance illustrative — tunnel thickness is not on record), farm/warm rings off by default and narrowed, and dimension lines in overview.</p>
 <p class="small">Drag orbit · scroll/pinch zoom · WASD/QE move · H hide panels.<br>Quest: left stick walks, right stick snap-turns.</p>
 </div>
 <button class="pill" id="menuPill">+ Menu</button>
@@ -86,8 +94,8 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 renderer.xr.enabled=true;try{renderer.xr.setFoveation(1);}catch(e){}
 app.appendChild(renderer.domElement);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';
-var scene=new THREE.Scene();scene.background=new THREE.Color(0x05080d);scene.fog=new THREE.Fog(0x05080d,1400,3400);
-var camera=new THREE.PerspectiveCamera(55,1,0.1,6000);
+var scene=new THREE.Scene();scene.background=new THREE.Color(0x05080d);scene.fog=new THREE.Fog(0x05080d,3200,8000);
+var camera=new THREE.PerspectiveCamera(30,1,0.1,12000); // telephoto far, widens near (applyCam)
 var dolly=new THREE.Group();dolly.add(camera);scene.add(dolly);
 var world=new THREE.Group();scene.add(world);
 scene.add(new THREE.HemisphereLight(0xdfe8ff,0x2a2520,0.85));
@@ -113,8 +121,8 @@ function M(c,o){o=o||{};return new THREE.MeshStandardMaterial(Object.assign({col
 var mats={
  basalt:M(0x8a7a68,{map:basaltTex,roughness:1,metalness:0,transparent:true,opacity:.8}),
  basaltSolid:M(0x6a5c4e,{map:basaltTex,roughness:1,metalness:0}),
- skin:M(0xd4dce6,{map:aluTex,metalness:.12,roughness:.55,emissive:0x1a222e,transparent:true,opacity:1}),
- band:M(0x6b7480,{metalness:.7,roughness:.42}),roof:M(0xb9c6d4,{metalness:.25,roughness:.5,emissive:0x1c242e,transparent:true,opacity:1}),cut:M(0x9a8a76,{roughness:.9}),
+ skin:M(0x3d5064,{map:aluTex,metalness:.2,roughness:.6,emissive:0x0a1018,transparent:true,opacity:1}),
+ band:M(0x6b7480,{metalness:.7,roughness:.42}),roof:M(0x223242,{metalness:.35,roughness:.6,emissive:0x060a10,transparent:true,opacity:1}),cut:M(0x9a8a76,{roughness:.9}),
  deck:M(0xd8cbb6,{roughness:.85}),street:M(0x9a948a,{map:floorTex,roughness:.85}),
  home:M(0xe9dcc4,{roughness:.8}),shop:M(0x7fb59c,{roughness:.75}),work:M(0x9bb7d4,{roughness:.75}),
  magnet:M(0x2a2f37,{metalness:.65,roughness:.4}),coil:M(0xc47b3a,{metalness:.85,roughness:.3,emissive:0x2a1200}),
@@ -206,6 +214,7 @@ add(cone(rr(RIN,-H),rr(RIN,H),-H,H,0,TW),mats.skin,gDrum,I.drum);
 add(annulus(rr(RIN,-H),rr(ROUT,-H),-H,0,TW),mats.roof,gDrum,I.drum);
 for(var bi=0;bi<6;bi++){var by=-H+1+bi*(HZ-2)/5;add(torus(rr(ROUT,by)+.35,.3,by),mats.band,gDrum,I.drum);}
 add(annulus(rr(RIN,H),rr(ROUT,H),H,CUT[1],CUT[0]+TW),mats.roof,gRoof,I.roof);
+[[rr(RIN,H),H],[rr(ROUT,H),H],[rr(RIN,-H),-H],[rr(ROUT,-H),-H]].forEach(function(e){add(torus(e[0],.22,e[1]),mats.band,gDrum,I.drum);}); // crisp tube edges
 for(var bk=0;bk<36;bk++){var bp=bk*10*DEG,bq=bp>Math.PI?bp-TW:bp;if(bq>CUT[0]-.02&&bq<CUT[1]+.02)continue;
  add(rbox(ROUT-RIN+3,.9,1.1,rr(ROUT,H)+1,bp,H+.45),mats.band,gRoof,I.roof);}
 CUT.forEach(function(e){var g=new THREE.BufferGeometry();
@@ -281,11 +290,11 @@ STA.forEach(function(s,si){LEV.forEach(function(L,li){
  g.userData={L:L,base:s*DEG+(li*23+si*41)*DEG,speed:OMEGA*(0.55+0.13*li)};
  gTracks.add(g);shuttles.push(g);});});
 // labels
-[['Gravity Ring','442 m · 2 rpm · 1 g',112,P(0,0,118)],
- ['Hub · 1/6 g','fixed',76,P(RHUB,140*DEG,26)],
- ['Transfer station','1 of 4',76,P(RB_IN,0,30)],
- ['9 decks','4.27 m ceilings',84,P(222,SECTOR,34)],
- ['Maglev','Inductrack',72,P(232,-18*DEG,-30)]].forEach(function(d){
+[['Gravity Ring','442 m · 2 rpm · 1 g',62,P(0,0,150)],
+ ['Hub · 1/6 g','fixed',46,P(RHUB,140*DEG,34)],
+ ['Transfer station','1 of 4',46,P(RB_IN,0,40)],
+ ['9 decks','4.27 m ceilings',50,P(222,SECTOR,44)],
+ ['Maglev','Inductrack',44,P(232,-18*DEG,-40)]].forEach(function(d){
  var lb=label(d[0],d[1],d[2]);lb.position.copy(d[3]);gLabels.add(lb);});
 // ---- dimension lines (overview scale proof) ----
 (function(){
@@ -297,31 +306,31 @@ STA.forEach(function(s,si){LEV.forEach(function(L,li){
  // mid-deck diameter 442 m across the top
  seg(new THREE.Vector3(-221,22,0),new THREE.Vector3(221,22,0));
  tick(new THREE.Vector3(-221,22,0),Y,14);tick(new THREE.Vector3(221,22,0),Y,14);
- var dl=label('442 m diameter','1,450 ft · mid-deck',124);dl.position.set(-118,46,0);gDims.add(dl);
+ var dl=label('442 m diameter','1,450 ft · mid-deck',96);dl.position.set(-150,58,0);gDims.add(dl);
  // circumference arc at mid-deck radius
  var pts=[];for(var i=0;i<=220;i++){var ph=i/220*TW;pts.push(P(221,ph,19));}
  var arc=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
   new THREE.LineBasicMaterial({color:0x8fd3ff,transparent:true,opacity:.55,depthTest:false}));
  arc.renderOrder=7;gDims.add(arc);
- var cl=label('Circumference 1,389 m','4,556 ft around mid-deck',130);
- cl.position.copy(P(221,-142*DEG,42));gDims.add(cl);
+ var cl=label('Circumference 1,389 m','4,556 ft around mid-deck',100);
+ cl.position.copy(P(285,-142*DEG,52));gDims.add(cl);
  // radial depth bracket 38.4 m at 35 degrees
  var ra=35*DEG,rd=new THREE.Vector3(Math.cos(ra),0,Math.sin(ra));
  seg(P(RIN,ra,20),P(ROUT,ra,20));
  tick(P(RIN,ra,20),Y,10);tick(P(ROUT,ra,20),Y,10);
- var rl=label('38.4 m deep','126 ft · 2.8% of circumference',126);
- rl.position.copy(P(221,ra,46));gDims.add(rl);
+ var rl=label('38.4 m deep','126 ft · 2.8% of circumference',98);
+ rl.position.copy(P(300,ra,54));gDims.add(rl);
  // axial height bracket 25.6 m at 160 degrees, offset outside drum
  var aa=160*DEG,ad=new THREE.Vector3(Math.cos(aa),0,Math.sin(aa));
  seg(P(256,aa,-H),P(256,aa,H));
  tick(P(256,aa,-H),ad,12);tick(P(256,aa,H),ad,12);
  seg(P(ROUT,aa,H),P(256,aa,H));seg(P(ROUT,aa,-H),P(256,aa,-H));
- var al=label('25.6 m tall','84 ft · about 8 storeys',116);
- al.position.copy(P(292,aa,0));gDims.add(al);
+ var al=label('25.6 m tall','84 ft · about 8 storeys',90);
+ al.position.copy(P(322,aa,0));gDims.add(al);
  // 100 m scale bar below ring
  seg(new THREE.Vector3(-50,-34,0),new THREE.Vector3(50,-34,0));
  tick(new THREE.Vector3(-50,-34,0),Y,10);tick(new THREE.Vector3(50,-34,0),Y,10);
- var sl=label('100 m','328 ft scale bar',104);sl.position.set(0,-58,0);gDims.add(sl);
+ var sl=label('100 m','328 ft scale bar',82);sl.position.set(0,-72,0);gDims.add(sl);
 })();
 // ---- NEAR LOD: detailed middle-deck street sector ----
 // local axes: x radial outward (down), y axial, z along street. Floor r=222.7, ceiling 4.27 m inward.
@@ -398,14 +407,16 @@ function sbox(sx,sy,sz,mat,x,y,z,info){var m=new THREE.Mesh(new THREE.BoxGeometr
  var sl3=new THREE.PointLight(0xffe2b8,.55,45);sl3.position.set(-3.4,0,30);sector.add(sl3);
 })();
 // gold centre dot (fit target marker)
-var goldDot=new THREE.Mesh(new THREE.SphereGeometry(2.2,14,10),
+var goldDot=new THREE.Mesh(new THREE.SphereGeometry(1.1,14,10),
  new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:.9}));
 goldDot.position.set(0,0,0);scene.add(goldDot);
 // ---- camera: orbit / zoom / pan (own controls, no extra dependency) ----
 var camTarget=new THREE.Vector3(0,0,0),camUp=new THREE.Vector3(0,1,0),fly=null;
-function fitR(base){var a=innerWidth/Math.max(1,innerHeight);return a<1?base*Math.pow(1/a,.78):base;}
-var sph={r:fitR(730),th:-1.05,ph:.94};
+function fitR(base){var a=innerWidth/Math.max(1,innerHeight);return a<1?base*Math.pow(1/a,.92):base;}
+var sph={r:fitR(1500),th:-1.05,ph:1.02};
 function applyCam(){var sp=Math.sin(sph.ph);
+ var fov=sph.r>=900?30:(sph.r<=260?55:30+25*(Math.log(900)-Math.log(sph.r))/(Math.log(900)-Math.log(260)));
+ if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();}
  camera.position.set(camTarget.x+sph.r*sp*Math.cos(sph.th),camTarget.y+sph.r*Math.cos(sph.ph),camTarget.z+sph.r*sp*Math.sin(sph.th));
  camera.up.copy(camUp);camera.lookAt(camTarget);}
 function flyTo(target,r,th,ph,dur,up){fly={t:0,dur:dur||1.6,fromT:camTarget.clone(),toT:target.clone(),
@@ -413,8 +424,8 @@ function flyTo(target,r,th,ph,dur,up){fly={t:0,dur:dur||1.6,fromT:camTarget.clon
 function viewPos(eye,target,up){var d=eye.clone().sub(target),r=d.length();
  flyTo(target,r,Math.atan2(d.z,d.x),Math.acos(Math.max(-1,Math.min(1,d.y/r))),1.6,up);}
 var VIEWS={
- overview:function(){flyTo(new THREE.Vector3(0,0,0),fitR(730),-1.05,.94);},
- topdown:function(){flyTo(new THREE.Vector3(0,0,0),fitR(760),-1.05,.08);},
+ overview:function(){flyTo(new THREE.Vector3(0,0,0),fitR(1500),-1.05,1.02);},
+ topdown:function(){flyTo(new THREE.Vector3(0,0,0),fitR(1300),-1.05,.06);},
  cutaway:function(){viewPos(P(120,SECTOR,190),P(221,SECTOR,-4));},
  hub:function(){viewPos(P(96,128*DEG,74),P(168,140*DEG,0));},
  station:function(){viewPos(P(238,-16*DEG,34),P(188,2*DEG,-1));},
@@ -423,13 +434,13 @@ var VIEWS={
    var eye=c.clone();eye.y=-1.4;var tgt=t.clone();tgt.y=.6;
    viewPos(eye,tgt,P(-1,SECTOR,0).normalize());},
  maglev:function(){viewPos(P(268,-24*DEG,-34),P(228,-8*DEG,-15));},
- farm:function(){if(!farmOn)fBtn.onclick();flyTo(new THREE.Vector3(0,-8,0),fitR(1420),.65,.72);}
+ farm:function(){if(!farmOn)fBtn.onclick();flyTo(new THREE.Vector3(0,-8,0),fitR(2150),.65,.72);}
 };
 document.querySelectorAll('[data-view]').forEach(function(b){
  b.onclick=function(){stopTour();VIEWS[b.dataset.view]();};});
 document.getElementById('fitBtn').onclick=function(){stopTour();VIEWS.overview();};
 document.getElementById('zoomIn').onclick=function(){sph.r=Math.max(4,sph.r*.68);applyCam();};
-document.getElementById('zoomOut').onclick=function(){sph.r=Math.min(2200,sph.r*1.45);applyCam();};
+document.getElementById('zoomOut').onclick=function(){sph.r=Math.min(4500,sph.r*1.45);applyCam();};
 var pointers={},pinchD=0,dragMoved=0;
 var cvs=renderer.domElement;
 cvs.addEventListener('pointerdown',function(e){pointers[e.pointerId]={x:e.clientX,y:e.clientY};dragMoved=0;fly=null;});
@@ -438,7 +449,7 @@ cvs.addEventListener('pointermove',function(e){if(!pointers[e.pointerId])return;
  dragMoved+=Math.abs(dx)+Math.abs(dy);
  var ids=Object.keys(pointers);
  if(ids.length===2){var a=pointers[ids[0]],b=pointers[ids[1]];
-  var d=Math.hypot(a.x-b.x,a.y-b.y);if(pinchD)sph.r=Math.max(4,Math.min(2200,sph.r*pinchD/d));pinchD=d;applyCam();return;}
+  var d=Math.hypot(a.x-b.x,a.y-b.y);if(pinchD)sph.r=Math.max(4,Math.min(4500,sph.r*pinchD/d));pinchD=d;applyCam();return;}
  if(e.shiftKey||e.button===2){var s=sph.r*.0011;
   var fwd=new THREE.Vector3();camera.getWorldDirection(fwd);
   var right=new THREE.Vector3().crossVectors(fwd,camera.up).normalize();
@@ -449,7 +460,7 @@ cvs.addEventListener('pointermove',function(e){if(!pointers[e.pointerId])return;
 function endPointer(e){delete pointers[e.pointerId];pinchD=0;}
 cvs.addEventListener('pointerup',endPointer);cvs.addEventListener('pointercancel',endPointer);
 cvs.addEventListener('wheel',function(e){e.preventDefault();fly=null;
- sph.r=Math.max(4,Math.min(2200,sph.r*(e.deltaY>0?1.13:.885)));applyCam();},{passive:false});
+ sph.r=Math.max(4,Math.min(4500,sph.r*(e.deltaY>0?1.13:.885)));applyCam();},{passive:false});
 cvs.addEventListener('contextmenu',function(e){e.preventDefault();});
 var keys={};addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true;
  if(e.key.toLowerCase()==='h')toggleHideAll();});
@@ -501,11 +512,12 @@ qBtn.onclick=function(){quality=quality?0:1;
 qBtn.textContent='Quality: Balanced';quality=0;
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
 var labelsOn=true;var lBtn=document.getElementById('labelsBtn');lBtn.classList.add('on');
-lBtn.onclick=function(){labelsOn=!labelsOn;gLabels.visible=labelsOn;gDims.visible=labelsOn&&lodState!=='near';
+lBtn.onclick=function(){labelsOn=!labelsOn;gLabels.visible=labelsOn&&lodState==='mid';gDims.visible=labelsOn&&lodState!=='near';
  lBtn.textContent='Labels: '+(labelsOn?'On':'Off');lBtn.classList.toggle('on',labelsOn);};
-var rockOn=true;var rBtn=document.getElementById('rockBtn');rBtn.classList.add('on');
-rBtn.onclick=function(){rockOn=!rockOn;gRock.visible=rockOn;
- rBtn.textContent='Rock wedge: '+(rockOn?'On':'Off');rBtn.classList.toggle('on',rockOn);};
+var rockMode='auto';var rBtn=document.getElementById('rockBtn');rBtn.classList.add('on');rBtn.textContent='Rock wedge: Auto';
+function applyRock(){gRock.visible=rockMode==='on'||(rockMode==='auto'&&lodState!=='far'&&lodState!=='');}
+rBtn.onclick=function(){rockMode=rockMode==='auto'?'on':(rockMode==='on'?'off':'auto');applyRock();
+ rBtn.textContent='Rock wedge: '+(rockMode==='auto'?'Auto':rockMode==='on'?'On':'Off');rBtn.classList.toggle('on',rockMode!=='off');};
 var farmOn=false;var fBtn=document.getElementById('farmBtn');
 fBtn.onclick=function(){farmOn=!farmOn;gFarm.visible=farmOn;
  fBtn.textContent='Farm rings: '+(farmOn?'On':'Off');fBtn.classList.toggle('on',farmOn);};
@@ -589,14 +601,17 @@ var lodEl=document.getElementById('lod'),lodState='';
 function updateLOD(){
  var d=renderer.xr.isPresenting?40:camera.position.distanceTo(camTarget);
  var camR=Math.hypot(camera.position.x,camera.position.z);
- var state=d>720?'far':(d>170?'mid':'near');
+ var state=d>900?'far':(d>260?'mid':'near');
  if(camR>170&&camR<275&&Math.abs(camera.position.y)<60&&d<420)state='near';
  if(state===lodState)return;lodState=state;
  gMid.visible=state!=='far';
- gTracks.visible=state!=='far'; // transfer tracks inside bore hidden far so drum band reads thin
+ gTracks.visible=state!=='far';
+ gFixed.visible=state!=='far'; // hub ring/spokes/stations hidden far: tube only
+ applyRock();
  gNear.visible=state==='near';
- gLabels.visible=labelsOn&&state!=='near';
+ gLabels.visible=labelsOn&&state==='mid';
  gDims.visible=labelsOn&&state!=='near';
+ document.getElementById('scaleInset').style.display=state==='far'?'block':'none';
  goldDot.visible=state==='far';
  lodEl.textContent='Detail: '+state+(state==='far'?' — whole city':state==='mid'?' — decks & stations':' — street level');
 }
