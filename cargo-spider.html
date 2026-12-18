@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LCB Cargo Spider — Straight Slide (VR) v2</title>
+<style>
+:root{color-scheme:dark;--bg:#03050c;--fg:#f2ead8;--dim:#cfc9ba;--accent:#6fb1ff;--deep:#1d4f8f;--card:rgba(10,12,15,.82);--line:rgba(232,228,218,.24)}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.panel{position:fixed;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;backdrop-filter:blur(6px);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#info{top:12px;left:12px;width:min(400px,calc(100vw - 24px));max-height:46vh;overflow:auto;z-index:5}
+#info h1{font-size:17px;margin:0 0 6px}#spec{font-size:13px;line-height:1.55;color:var(--dim);white-space:pre-line}
+#hint{font-size:12px;line-height:1.55;color:var(--dim);margin-top:8px;border-top:1px solid var(--line);padding-top:8px}#hint b{color:var(--fg)}
+#cap{left:50%;transform:translateX(-50%);bottom:74px;width:min(720px,calc(100vw - 28px));font-size:13.5px;line-height:1.5;text-align:center;z-index:4;max-height:20vh;overflow:auto}
+#cap:empty{display:none}
+#bar{left:50%;transform:translateX(-50%);bottom:12px;display:flex;gap:8px;padding:8px;border-radius:999px;z-index:7;max-width:calc(100vw - 16px);overflow-x:auto}
+button{font:inherit;font-size:13.5px;min-height:42px;padding:9px 16px;border-radius:999px;border:1px solid rgba(232,228,218,.35);background:#22262d;color:var(--fg);cursor:pointer;white-space:nowrap;flex:none}
+button:hover{background:#2c333e}button.on,button.primary{background:var(--deep);border-color:var(--accent)}button.primary{font-weight:650}
+#menu{left:50%;transform:translateX(-50%);bottom:74px;width:min(680px,calc(100vw - 24px));z-index:8;padding:14px;max-height:62vh;overflow:auto}
+#menu[hidden],#welcome[hidden],#toast[hidden]{display:none}
+#menu h2{font-size:15px;margin:0 0 4px}#menu .sub{font-size:12.5px;color:var(--dim);margin:0 0 10px;line-height:1.5;white-space:pre-line}
+#chips,#gbtns{display:flex;gap:7px;flex-wrap:wrap}#chips{margin-bottom:12px}#chips button{min-height:38px;padding:7px 13px;font-size:13px}
+#welcome{left:50%;top:50%;transform:translate(-50%,-50%);width:min(540px,calc(100vw - 28px));z-index:10;padding:22px 24px;max-height:92vh;overflow:auto}
+#welcome h1{font-size:21px;margin:0 0 8px}#welcome p{font-size:14px;line-height:1.55;color:var(--dim);margin:7px 0}#welcome b{color:var(--fg)}
+#welcome .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+#vrBtn{top:12px;right:12px;background:var(--deep);border-color:var(--accent);z-index:9;font-weight:700}
+#toast{left:50%;transform:translateX(-50%);top:66px;z-index:11;font-size:13.5px}
+#err{top:0;left:0;right:0;z-index:20;background:#7a1f1f;border-radius:0}
+@media(max-width:700px){#info{max-width:calc(100vw - 150px)}#welcome{padding:18px}}
+
+/* panel-reduce (14 Dec 2026): big top-right minimise button on every panel */
+.reduce-btn{position:absolute;top:8px;right:8px;width:48px;height:48px;min-width:48px;min-height:48px;padding:0;border-radius:999px;font-size:30px;line-height:1;font-weight:700;background:#f2ead8;color:#14171c;border:2px solid #14171c;z-index:35;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.45);flex:none}
+.reduce-btn:hover{background:#fff7e6}
+.reduce-btn.external{position:fixed}
+.reduce-btn.inbar{position:static;order:999}
+[data-reducible]{padding-right:68px !important}
+#bar[data-reducible]{padding-right:8px !important}
+.panel-reduced{display:none !important}
+.reduce-pill{position:fixed;z-index:45;min-height:52px;padding:12px 20px;border-radius:999px;background:rgba(10,12,15,.94);color:#f2ead8;border:2px solid rgba(242,234,216,.8);font:700 15px system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5);white-space:nowrap}
+#masterPanels{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:60;min-height:56px;padding:14px 22px;border-radius:999px;background:#f2ead8;color:#14171c;border:2px solid #14171c;font:700 16px system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.55)}
+@media (max-width:700px){#masterPanels{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}}
+body.panels-all-hidden .panel:not(#vrBtn):not(#err),body.panels-all-hidden #hud,body.panels-all-hidden #legend,body.panels-all-hidden .reduce-pill,body.panels-all-hidden .reduce-btn.external,body.nopanels .reduce-pill,body.nopanels .reduce-btn.external{display:none !important}
+</style></head><body>
+<canvas id="cv"></canvas><div id="err" class="panel" hidden></div>
+<div id="info" class="panel"><h1 id="iname">LCB Cargo Spider — Straight Slide, v2</h1><div id="spec"></div>
+<div id="hint"><b>Quest:</b> left stick flies, right stick turns (snap by default), trigger taps parts and menu buttons, X menu, Y info. <b>Desktop:</b> drag to look, W A S D + R/F fly, Q/E turn, scroll dollies, click a part for figures. <b>Phone:</b> drag, pinch, tap a part.</div></div>
+<button id="vrBtn" hidden>ENTER VR</button><div id="toast" class="panel" hidden></div>
+<div id="cap" class="panel"></div>
+<div id="menu" class="panel" hidden><h2 id="mtitle">Menu</h2><p class="sub" id="msub"></p><div id="chips"></div><div id="gbtns"></div></div>
+<div id="welcome" class="panel"><h1>The Cargo Spider, straight-slide version</h1>
+<p>The landing vehicle that rides on top of the Part B lander, slides its six engines straight out on rails clear of the 9.00 m hull, flies the lander down, then lets go and climbs back to L1. Built at true scale from the <b>LCB_Heavy_Spider</b> geometry (26 Nov 2026, “Straight Slide, deployed”) on the 20.7 m Part B hull.</p>
+<p><b>In a headset:</b> tap <b>ENTER VR</b>, then X for the menu. <b>On a screen:</b> pick a path below, or explore — tap any part for its figures and where they came from. Sources and conflicts are in the menu.</p>
+<div class="row"><button id="wApproach" class="primary">Approach</button><button id="wSlide">The Straight Slide</button><button id="wCargo">Cargo &amp; Separation</button><button id="wGo">Explore on my own</button></div></div>
+<div id="bar" class="panel"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){"use strict";
+const $=id=>document.getElementById(id);
+const fail=m=>{const e=$('err');e.hidden=false;e.textContent=m};
+addEventListener('error',e=>fail('Page error: '+e.message));
+if(!window.THREE){fail('The 3D library did not load. Check the network and reload.');return}
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,u)=>a+(b-a)*u;
+const smooth=u=>{u=clamp(u,0,1);return u*u*(3-2*u)};
+// ---------- renderer / scene (v6 photoreal setup) ----------
+const R=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+try{R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.12;R.outputEncoding=THREE.sRGBEncoding}catch(e){}
+R.xr.enabled=true;try{R.xr.setReferenceSpaceType('local-floor');R.xr.setFoveation(.6)}catch(e){}
+const S=new THREE.Scene();S.background=new THREE.Color(0x03050c);
+const camera=new THREE.PerspectiveCamera(60,1,.05,9000);
+const rig=new THREE.Group();rig.position.set(36,27,44);S.add(rig);rig.add(camera);
+let yaw=Math.atan2(36,44)+Math.PI,pitch=-.18; // look toward origin-ish; refined by lookAtPoint
+function lookAtPoint(p){const d=p.clone().sub(rig.position);yaw=Math.atan2(-d.x,-d.z);pitch=Math.atan2(d.y,Math.hypot(d.x,d.z))}
+lookAtPoint(V(0,15,0));
+S.add(new THREE.AmbientLight(0xa79f92,.30));
+S.add(new THREE.HemisphereLight(0xffe6c4,0x1c2436,.38));
+const sun=new THREE.DirectionalLight(0xfff0d0,2.7);sun.position.set(140,190,260);S.add(sun,sun.target);
+const fill=new THREE.DirectionalLight(0x7d9cc9,.38);fill.position.set(-260,140,-220);S.add(fill,fill.target);
+const rim=new THREE.DirectionalLight(0x9fd0ff,.75);rim.position.set(-180,-60,-420);S.add(rim,rim.target);
+// procedural environment for PBR reflections (as v6)
+try{const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d');
+ g.fillStyle='#05070d';g.fillRect(0,0,1024,512);
+ let gr=g.createRadialGradient(768,150,0,768,150,340);gr.addColorStop(0,'rgba(255,246,220,1)');gr.addColorStop(.06,'rgba(255,236,190,.95)');gr.addColorStop(.3,'rgba(255,210,140,.25)');gr.addColorStop(1,'rgba(255,210,140,0)');g.fillStyle=gr;g.fillRect(0,0,1024,512);
+ gr=g.createRadialGradient(250,330,0,250,330,300);gr.addColorStop(0,'rgba(90,150,235,.7)');gr.addColorStop(1,'rgba(60,110,200,0)');g.fillStyle=gr;g.fillRect(0,0,1024,512);
+ gr=g.createLinearGradient(0,380,0,512);gr.addColorStop(0,'rgba(140,130,115,0)');gr.addColorStop(1,'rgba(170,160,145,.45)');g.fillStyle=gr;g.fillRect(0,380,1024,132);
+ for(let i=0;i<700;i++){g.fillStyle='rgba(255,255,255,'+(.25+Math.random()*.75)+')';g.fillRect(Math.random()*1024,Math.random()*512,1.6,1.6)}
+ const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.encoding=THREE.sRGBEncoding;
+ const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromEquirectangular(t).texture;pm.dispose()}catch(e){}
+// stars + sun glare
+const starLayers=[];
+{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+ const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.3,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');
+ g.fillStyle=gr;g.fillRect(0,0,64,64);const tex=new THREE.CanvasTexture(c);
+ const mk=(n,sz,col,op)=>{const geo=new THREE.BufferGeometry(),p=[];
+  for(let i=0;i<n;i++){const u=Math.random()*2-1,a=Math.random()*6.283,s=Math.sqrt(1-u*u),d=2600+Math.random()*900;
+   p.push(s*Math.cos(a)*d,Math.abs(u)*d*.9+40,s*Math.sin(a)*d)}
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:col,size:sz,sizeAttenuation:false,map:tex,transparent:true,opacity:op,depthWrite:false}));
+  S.add(pts);starLayers.push(pts)};
+ mk(4200,1.7,0x9db4dc,.55);mk(1800,2.6,0xaebfe0,.8);mk(500,4.4,0xfff3da,.98);
+ const gc=document.createElement('canvas');gc.width=gc.height=256;const gg=gc.getContext('2d');
+ const rg=gg.createRadialGradient(128,128,0,128,128,128);rg.addColorStop(0,'rgba(255,252,240,1)');rg.addColorStop(.1,'rgba(255,240,200,.9)');rg.addColorStop(.35,'rgba(255,214,140,.3)');rg.addColorStop(1,'rgba(255,200,120,0)');
+ gg.fillStyle=rg;gg.fillRect(0,0,256,256);
+ const glare=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+ glare.position.set(900,1200,1700);glare.scale.set(1300,1300,1);S.add(glare);starLayers.push(glare)}
+// ---------- procedural textures (v6 style) ----------
+const MAXA=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);
+function procTex(w,h,draw,rx,ry,srgb){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=MAXA;
+ if(srgb!==false)t.encoding=THREE.sRGBEncoding;return t}
+const hullTex=procTex(512,256,(g,w,h)=>{g.fillStyle='#e9edf2';g.fillRect(0,0,w,h);
+ for(let i=0;i<900;i++){g.fillStyle='rgba(120,130,145,'+Math.random()*.06+')';g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*22,1+Math.random()*3)}
+ for(let i=0;i<6;i++)for(let j=0;j<3;j++){const x=i*w/6,y=j*h/3,pw=w/6,ph=h/3;
+  g.fillStyle='rgba('+(205+Math.random()*30|0)+','+(212+Math.random()*26|0)+','+(222+Math.random()*22|0)+',.55)';g.fillRect(x+2,y+2,pw-4,ph-4);
+  g.strokeStyle='rgba(70,80,96,.75)';g.lineWidth=2;g.strokeRect(x+1,y+1,pw-2,ph-2);
+  g.fillStyle='rgba(60,70,86,.85)';
+  for(let k=0;k<6;k++){const rx=x+8+k*(pw-16)/5;g.beginPath();g.arc(rx,y+7,2.1,0,7);g.fill();g.beginPath();g.arc(rx,y+ph-7,2.1,0,7);g.fill()}}
+ for(let i=0;i<7;i++){const x=Math.random()*w,hg=g.createLinearGradient(x,0,x+50,0);
+  hg.addColorStop(0,'rgba(150,90,160,0)');hg.addColorStop(.5,'rgba(170,105,70,.20)');hg.addColorStop(1,'rgba(90,110,170,0)');g.fillStyle=hg;g.fillRect(x,0,66,h)}
+ for(let i=0;i<46;i++){const x=Math.random()*w,y=Math.random()*h,r=8+Math.random()*34,fg=g.createRadialGradient(x,y,0,x,y,r);
+  fg.addColorStop(0,'rgba(255,255,255,.5)');fg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=fg;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+ for(let i=0;i<500;i++){g.fillStyle='rgba(255,255,255,'+Math.random()*.09+')';g.fillRect(Math.random()*w,Math.random()*h,14+Math.random()*46,1)}},6,2);
+const hullRough=procTex(512,256,(g,w,h)=>{g.fillStyle='#8c8c8c';g.fillRect(0,0,w,h);
+ for(let i=0;i<1400;i++){const v=95+Math.random()*95|0;g.fillStyle='rgb('+v+','+v+','+v+')';g.fillRect(Math.random()*w,Math.random()*h,8+Math.random()*40,1)}
+ for(let i=0;i<40;i++){const x=Math.random()*w,y=Math.random()*h,r=10+Math.random()*36,fg=g.createRadialGradient(x,y,0,x,y,r);
+  fg.addColorStop(0,'rgba(235,235,235,.9)');fg.addColorStop(1,'rgba(235,235,235,0)');g.fillStyle=fg;g.beginPath();g.arc(x,y,r,0,7);g.fill()}},6,2,false);
+const foilTex=procTex(512,512,(g,w,h)=>{g.fillStyle='#dfe3ea';g.fillRect(0,0,w,h);
+ for(let i=0;i<300;i++){const x=Math.random()*w,y=Math.random()*h,r=18+Math.random()*60;
+  g.fillStyle='rgba('+(165+Math.random()*90|0)+','+(140+Math.random()*70|0)+','+(90+Math.random()*60|0)+',.45)';
+  g.beginPath();g.moveTo(x,y);g.lineTo(x+r,y+r*.4);g.lineTo(x+r*.3,y+r);g.closePath();g.fill();
+  g.strokeStyle='rgba(110,100,80,.4)';g.stroke()}},3,3);
+const solarTex=procTex(512,512,(g,w,h)=>{g.fillStyle='#16264f';g.fillRect(0,0,w,h);
+ for(let i=0;i<8;i++)for(let j=0;j<8;j++){const x=i*w/8,y=j*h/8,gr=g.createLinearGradient(x,y,x+w/8,y+h/8);
+  gr.addColorStop(0,'#2a4d96');gr.addColorStop(.55,'#1c3570');gr.addColorStop(1,'#33589f');g.fillStyle=gr;g.fillRect(x+3,y+3,w/8-6,h/8-6);
+  g.strokeStyle='rgba(170,200,255,.55)';for(let k=1;k<5;k++){g.beginPath();g.moveTo(x+3+k*(w/8-6)/5,y+4);g.lineTo(x+3+k*(w/8-6)/5,y+h/8-4);g.stroke()}
+  g.strokeStyle='rgba(220,232,255,.8)';g.lineWidth=2;g.beginPath();g.moveTo(x+4,y+h/16);g.lineTo(x+w/8-4,y+h/16);g.stroke()}},1,1);
+const regTex=procTex(512,512,(g,w,h)=>{g.fillStyle='#8f8b83';g.fillRect(0,0,w,h);
+ for(let i=0;i<9000;i++){const v=95+Math.random()*95|0;g.fillStyle='rgba('+v+','+(v-3)+','+(v-9)+',.5)';g.fillRect(Math.random()*w,Math.random()*h,2,2)}
+ for(let i=0;i<130;i++){const x=Math.random()*w,y=Math.random()*h,r=3+Math.random()*22;
+  g.fillStyle='rgba(70,67,60,.55)';g.beginPath();g.arc(x,y,r,0,7);g.fill();
+  g.strokeStyle='rgba(215,210,198,.5)';g.beginPath();g.arc(x,y,r,Math.PI*1.05,Math.PI*1.8);g.stroke()}},40,40);
+const earthTex=procTex(512,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#7fb2e8');gr.addColorStop(.5,'#2f6fc4');gr.addColorStop(1,'#7fb2e8');
+ g.fillStyle=gr;g.fillRect(0,0,w,h);
+ for(let i=0;i<26;i++){const x=Math.random()*w,y=h*.18+Math.random()*h*.64;
+  g.fillStyle=Math.random()<.5?'rgba(74,140,84,.92)':'rgba(168,146,96,.92)';
+  for(let k=0;k<9;k++){g.beginPath();g.ellipse(x+(Math.random()-.5)*74,y+(Math.random()-.5)*34,10+Math.random()*30,6+Math.random()*16,Math.random()*3,0,7);g.fill()}}
+ g.fillStyle='rgba(255,255,255,.92)';g.fillRect(0,0,w,14);g.fillRect(0,h-16,w,16);
+ for(let i=0;i<70;i++){g.fillStyle='rgba(255,255,255,'+(.18+Math.random()*.4)+')';
+  g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,18+Math.random()*52,4+Math.random()*9,(Math.random()-.5)*.5,0,7);g.fill()}},1,1);
+function decalTex(a,b,accent){return procTex(1024,256,(g,w,h)=>{g.clearRect(0,0,w,h);
+ g.fillStyle=accent;g.fillRect(24,26,12,h-52);
+ g.fillStyle='rgba(240,244,250,.96)';g.font='bold 92px system-ui,sans-serif';g.fillText(a,60,118);
+ g.font='600 52px system-ui,sans-serif';g.fillStyle='rgba(200,212,230,.92)';g.fillText(b,62,196);
+ for(let i=0;i<10;i++){g.fillStyle=i%2?'rgba(20,22,28,.9)':'rgba(232,178,58,.95)';
+  g.save();g.translate(62+i*40,h-40);g.transform(1,0,-.5,1,0,0);g.fillRect(0,0,20,28);g.restore()}},1,1)}
+// ---------- materials & helpers ----------
+const allMats=[],picks=[],labels=[];
+const track=m=>{allMats.push(m);return m};
+const steel=(c,o)=>track(new THREE.MeshStandardMaterial(Object.assign({color:c,map:hullTex,roughnessMap:hullRough,bumpMap:hullRough,bumpScale:.22,metalness:.88,roughness:.58,envMapIntensity:.85},o||{})));
+const solid=(c,o)=>track(new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:.62,roughness:.42,envMapIntensity:.8},o||{})));
+const flatM=(c,o)=>track(new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:.05,roughness:.85,envMapIntensity:.35},o||{})));
+const reg=(o,n,s)=>{o.userData.n=n;o.userData.s=s;picks.push(o);return o};
+const mesh=(g,m,x,y,z,par)=>{const o=new THREE.Mesh(g,m);o.position.set(x||0,y||0,z||0);if(par)par.add(o);return o};
+const box=(w,h,d,m,x,y,z,par)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,par);
+const cyl=(rt,rb,h,m,x,y,z,par,seg,open)=>mesh(new THREE.CylinderGeometry(rt,rb,h,seg||36,1,!!open),m,x,y,z,par);
+function beam(par,a,b,r,m){const d=b.clone().sub(a),len=d.length(),o=mesh(new THREE.CylinderGeometry(r,r,len,10),m,0,0,0,par);
+ o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return o}
+function setBeam(o,a,b){const d=b.clone().sub(a);o.scale.y=d.length()/o.userData.len0;
+ o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())}
+function label(par,text,pos,col,sz){const c=document.createElement('canvas');c.width=1024;c.height=160;const g=c.getContext('2d');
+ g.fillStyle='rgba(7,11,24,.74)';g.fillRect(0,0,1024,160);g.fillStyle=col||'#e8ecf5';
+ g.font='600 62px system-ui,sans-serif';g.textBaseline='middle';g.fillText(text,30,84);
+ const t=new THREE.CanvasTexture(c);t.anisotropy=MAXA;
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));
+ s.position.copy(pos);s.scale.set((sz||2.2)*6.4,sz||2.2,1);s.renderOrder=9;par.add(s);labels.push(s);return s}
+const M={
+ hull:steel(0xc7cedb),hullDark:steel(0x9aa4b4),deck:solid(0x565e6e,{metalness:.85,roughness:.5}),
+ rail:solid(0x59616e,{metalness:.9,roughness:.38}),stiff:solid(0x1fae7c,{metalness:.7,roughness:.4}),
+ bell:solid(0xd97c3a,{metalness:.92,roughness:.34,side:THREE.DoubleSide}),
+ bellIn:solid(0x3a2418,{metalness:.6,roughness:.6,side:THREE.DoubleSide}),
+ chamber:solid(0x8a5a30,{metalness:.9,roughness:.4}),
+ methane:steel(0x9fd8a8,{transparent:true,opacity:.92}),oxygen:steel(0xa8c8f0,{transparent:true,opacity:.92}),
+ bulk:solid(0xe8a33a,{metalness:.7,roughness:.45}),trunk:solid(0xc47a2a,{metalness:.8,roughness:.45}),
+ foil:track(new THREE.MeshStandardMaterial({color:0xe8c98a,map:foilTex,metalness:.85,roughness:.42,envMapIntensity:.9})),
+ solar:track(new THREE.MeshStandardMaterial({color:0xffffff,map:solarTex,metalness:.55,roughness:.32,envMapIntensity:.9,side:THREE.DoubleSide})),
+ radiator:flatM(0xd8d8d2,{side:THREE.DoubleSide}),crane:solid(0xe8a33a,{metalness:.7,roughness:.45}),
+ rcs:solid(0xd95f3a,{metalness:.7,roughness:.45}),port:solid(0x8a8a84,{metalness:.85,roughness:.4}),
+ crate:solid(0xb08a4a,{metalness:.3,roughness:.7}),crate2:solid(0x5a7a8a,{metalness:.4,roughness:.6}),
+ dark:flatM(0x22262d),white:flatM(0xe8e4da),glow:track(new THREE.MeshBasicMaterial({color:0xffcf8a})),
+ liqCH4:track(new THREE.MeshStandardMaterial({color:0x3ddc84,transparent:true,opacity:.55,depthWrite:false,roughness:.08,envMapIntensity:1.1})),
+ liqLOX:track(new THREE.MeshStandardMaterial({color:0x3f86ff,transparent:true,opacity:.55,depthWrite:false,roughness:.08,envMapIntensity:1.1}))
+};
+// ---------- lunar surface, Earth, scale figure ----------
+{const ground=mesh(new THREE.CircleGeometry(900,48),track(new THREE.MeshStandardMaterial({map:regTex,color:0xb8b2a6,roughness:.96,metalness:0,envMapIntensity:.25})),0,0,0,S);
+ ground.rotation.x=-Math.PI/2;reg(ground,'Lunar surface','Polar regolith plain (scenery). The stack stands 137.3 m (450 ft) on the pad and 9.00 m (29.5 ft) across — Primer 03, 16 Nov 2026.');
+ const rockG=new THREE.DodecahedronGeometry(1,0),rockM=flatM(0x8a857a);
+ const rocks=new THREE.InstancedMesh(rockG,rockM,340),D=new THREE.Object3D();
+ for(let i=0;i<340;i++){const a=Math.random()*6.283,r=16+Math.pow(Math.random(),1.6)*320,s=.15+Math.random()*1.5;
+  D.position.set(Math.cos(a)*r,s*.35,Math.sin(a)*r);D.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);
+  D.scale.set(s,s*.7,s);D.updateMatrix();rocks.setMatrixAt(i,D.matrix)}
+ rocks.instanceMatrix.needsUpdate=true;S.add(rocks);
+ const hills=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,7),flatM(0x6e6a62),26);
+ for(let i=0;i<26;i++){const a=i/26*6.283+Math.random()*.2,r=520+Math.random()*260;
+  D.position.set(Math.cos(a)*r,0,Math.sin(a)*r);D.rotation.set(0,Math.random()*3,0);
+  D.scale.set(120+Math.random()*160,26+Math.random()*55,90+Math.random()*120);D.updateMatrix();hills.setMatrixAt(i,D.matrix)}
+ hills.instanceMatrix.needsUpdate=true;S.add(hills);
+ const earth=mesh(new THREE.SphereGeometry(90,36,24),track(new THREE.MeshStandardMaterial({map:earthTex,roughness:.9,metalness:0,envMapIntensity:.2,emissive:0x1a2c4a,emissiveIntensity:.5})),-1500,760,-2100,S);
+ reg(earth,'Earth','Scenery. The flight: booster to depot, Part C to L1, Spider flies Part B down, Spider returns to L1 alone — Primer 04 (Register 25), 16 Nov 2026.');}
+// 1.8 m suited figure for scale (assumed height, labelled as such)
+function astronaut(x,z,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;S.add(g);
+ cyl(.21,.24,.78,M.white,0,1.05,0,g,14);const helm=mesh(new THREE.SphereGeometry(.19,18,12),M.foil,0,1.62,0,g);
+ box(.42,.62,.24,M.white,0,1.12,-.3,g);
+ [-1,1].forEach(s=>{cyl(.07,.08,.72,M.white,s*.13,.36,0,g,10);const arm=cyl(.06,.07,.62,M.white,s*.32,1.08,0,g,10);arm.rotation.z=s*.35});
+ reg(g.children[0],'Crew figure, 1.8 m (assumed)','Scale reference only — no crew figure is in the cargo sources. Cargo Spider is uncrewed; the crew six-sphere version was dropped (Primer 06, 16 Nov 2026).');
+ return g}
+astronaut(9.5,7.5,-.7);astronaut(11,5.4,-1.1);
+// ---------- Part B lander hull (below the Spider) ----------
+const DECK=23.2; // 20.7 m Part B + 2.5 m top skirt (OBJ), ground at 0
+const partB=new THREE.Group();S.add(partB);
+{const hull=cyl(4.5,4.5,20.7,M.hull,0,10.35,0,partB,56);
+ reg(hull,'Part B — the lander hull','20.7 m (67.9 ft) long, 9.00 m (29.5 ft) across (Primer 03, 16 Nov 2026). Carries the cargo; stays on the Moon as rooms — tanks become 567 m³ on three levels (Primer 05). Landed cargo about 122.5 t (270,000 lb), Register 25 (Primer 04).');
+ cyl(4.62,4.62,.5,M.deck,0,20.55,0,partB,56);cyl(4.62,4.85,.8,M.hullDark,0,.4,0,partB,56);
+ for(let i=0;i<7;i++){const y=2.6+i*2.7,ring=mesh(new THREE.TorusGeometry(4.52,.055,8,64),M.deck,0,y,0,partB);ring.rotation.x=Math.PI/2}
+ // weld-seam verticals + small windows/portholes (detail, not in sources)
+ for(let i=0;i<12;i++){const a=i/12*6.283;box(.09,19.8,.06,M.deck,Math.sin(a)*4.52,10.35,Math.cos(a)*4.52,partB).rotation.y=a}
+ for(let i=0;i<6;i++){const a=.5+i*1.05,w=cyl(.34,.34,.1,M.dark,Math.sin(a)*4.52,16.8,Math.cos(a)*4.52,partB,20);
+  w.rotation.x=Math.PI/2;w.rotation.z=-a;reg(w,'Porthole (detail)','Surface detail added for the photoreal pass; not a sourced fitting.')}
+ const dec=mesh(new THREE.PlaneGeometry(7.6,1.9),track(new THREE.MeshStandardMaterial({map:decalTex('PART B','LANDER · CARGO 122.5 t','#3fae6a'),transparent:true,metalness:.4,roughness:.5,polygonOffset:true,polygonOffsetFactor:-2})),0,13.6,4.53,partB);
+ reg(dec,'Part B decal','Cargo figure: about 122.5 t landed, Register 25 (Primer 04, 16 Nov 2026) — supersedes the 149 t in the 18 Nov model and the superseded Primer 04.');
+ // cargo door, sill 1.55 m off the ground (Primer 05), facing +Z, with ramp
+ const door=box(3.4,3.6,.18,M.dark,0,3.35,4.46,partB);
+ reg(door,'Cargo door','Sill 1.55 m (5.1 ft) off the ground (Primer 05, 16 Nov 2026). Door size itself is assumed for the model — no door dimensions in the readable sources.');
+ box(3.7,.22,.3,M.crane,0,5.25,4.5,partB);box(.22,3.8,.3,M.crane,-1.81,3.35,4.5,partB);box(.22,3.8,.3,M.crane,1.81,3.35,4.5,partB);
+ const ramp=box(3.2,.14,5.6,M.deck,0,.78,7.1,partB);ramp.rotation.x=.27;
+ reg(ramp,'Cargo ramp (assumed)','Assumed handling detail so the 1.55 m sill can be worked; not in the sources. Menu → Mechanism runs a crate down it.');
+ label(partB,'Part B · 20.7 m · cargo ≈122.5 t',V(0,18.6,6.4),'#9fe8b8',1.9);
+ label(partB,'Cargo door sill 1.55 m',V(4.6,3.4,6.2),'#ffd166',1.5);
+}
+// cargo crate that runs the ramp (handling demo)
+const crate=new THREE.Group();S.add(crate);
+{box(2.4,1.9,2.6,M.crate,0,.95,0,crate);box(2.5,.18,2.7,M.crate2,0,1.95,0,crate);
+ [-1,1].forEach(s=>box(.16,1.9,2.7,M.dark,s*1.22,.95,0,crate));
+ const cdec=mesh(new THREE.PlaneGeometry(2.2,.55),track(new THREE.MeshStandardMaterial({map:decalTex('CARGO','LCB · POLAR BASE','#e8b23a'),transparent:true,roughness:.6})),0,1.1,1.32,crate);
+ reg(crate.children[0],'Cargo crate (assumed size)','Handling demo only. The sourced figure is the total: about 122.5 t of cargo landed per flight (Primer 04, Register 25).');
+ crate.position.set(0,1.55,3.4)}
+// ---------- The Cargo Spider (OBJ geometry, metres, deck at local y=0) ----------
+const spider=new THREE.Group();spider.position.y=DECK;S.add(spider);
+const engines=[]; // {carriage, stiffL, stiffR, dir, tang}
+{ // Part B top skirt + deck
+ const skirt=cyl(4.5,4.5,2.5,M.hullDark,0,-1.25,0,spider,56,true);
+ reg(skirt,'Part B top skirt','Ø9.0 m, 2.5 m tall, deck to skirt foot (LCB_Heavy_Spider.obj, 26 Nov 2026). The Spider mates to Part B here and lets go after touchdown (Primer 06).');
+ const deck=cyl(4.5,4.5,.22,M.deck,0,-.11,0,spider,56);
+ reg(deck,'Spider deck','Ø9.0 m deck at local y=0 in the OBJ. Six engine rails, six equipment bays and six RCS pods sit on it.');
+ const deckRing=mesh(new THREE.TorusGeometry(4.5,.09,10,72),M.crane,0,0,0,spider);deckRing.rotation.x=Math.PI/2;
+ // tanks: lathe profiles measured from the OBJ
+ const lathe=(pts,m)=>mesh(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),56),m,0,0,0,spider);
+ const ch4=lathe([[.01,.76],[1.79,.92],[2.43,1.09],[2.86,1.25],[3.15,1.42],[3.34,1.58],[3.46,1.74],[3.5,1.91],[3.5,3.22]],M.methane);
+ reg(ch4,'Methane tank (lower)','Ø7.0 m, y 0.76–3.22 m above deck, dished bottom (OBJ profile, 26 Nov 2026). Methane below, LOX above — same arrangement as the 18 Nov column, but that column was Ø4.6 m; the Heavy geometry is Ø7.0 m.');
+ const lox=lathe([[3.5,3.22],[3.5,4.77],[3.48,4.99],[3.4,5.21],[3.25,5.43],[3.04,5.65],[2.74,5.87],[2.33,6.1],[1.7,6.32],[.01,6.54]],M.oxygen);
+ reg(lox,'Oxygen tank (upper)','Ø7.0 m, y 3.22–6.54 m, domed top (OBJ, 26 Nov 2026). The Spider burns from the lander’s tanks on the way down and from its own tanks climbing back to L1 (Primer 06). 18 Nov model said about 66 t of propellant in a Ø4.6×5.3 m column — not carried over; see Sources & conflicts.');
+ const bulk=cyl(3.5,3.5,.1,M.bulk,0,3.22,0,spider,56);
+ reg(bulk,'Common bulkhead','At y=3.22 m between methane and oxygen (OBJ).');
+ // liquids (cutaway view)
+ window.__liqCH4=lathe([[.01,.82],[1.7,.98],[2.3,1.15],[2.72,1.31],[3.0,1.48],[3.2,1.64],[3.32,1.8],[3.36,1.97],[3.36,2.75],[.01,2.75]],M.liqCH4);
+ window.__liqLOX=lathe([[.01,3.3],[3.36,3.3],[3.36,4.9],[3.2,5.15],[2.9,5.4],[.01,5.4]],M.liqLOX);
+ __liqCH4.visible=__liqLOX.visible=false;
+ const trunk=cyl(.5,.5,.6,M.trunk,0,.3,0,spider,24);
+ reg(trunk,'Fuel trunk clamp','1.0×0.6×1.0 m at deck centre (OBJ) — the feed connection down into Part B.');
+ // tank bands, pipes, decal
+ [1.9,3.22,4.8].forEach(y=>{const b=mesh(new THREE.TorusGeometry(3.52,.06,8,72),M.deck,0,y,0,spider);b.rotation.x=Math.PI/2});
+ for(let i=0;i<6;i++){const a=i/6*6.283+.26;beam(spider,V(Math.sin(a)*3.56,.9,Math.cos(a)*3.56),V(Math.sin(a)*3.56,5.6,Math.cos(a)*3.56),.055,M.trunk)}
+ const dec=mesh(new THREE.CylinderGeometry(3.53,3.53,1.7,24,1,true,-.62,1.24),
+  track(new THREE.MeshStandardMaterial({map:decalTex('CARGO SPIDER','STRAIGHT SLIDE · SIX ENGINES','#e8b23a'),transparent:true,metalness:.4,roughness:.5,side:THREE.DoubleSide})),0,4.15,0,spider);
+ dec.rotation.y=Math.PI;reg(dec,'Cargo Spider decal','Straight-slide Heavy geometry, 26 Nov 2026. The 18 Nov model folded its engines on a 3.05 m boom through 124.5°; the 22 Nov Cargo Variant and this geometry slide them straight out on rails instead.');
+ // equipment bays + RCS pods (OBJ positions)
+ const bayNames=['fuel cell','chiller','avionics','water','lidar','spare'];
+ for(let i=0;i<6;i++){const a=i/6*6.283,dir=V(Math.sin(a),0,Math.cos(a));
+  const bay=box(1.15,1.1,1.35,[M.bulk,M.solar,M.port,M.stiff,M.rcs,M.deck][i],dir.x*3.78,.7,dir.z*3.78,spider);
+  bay.rotation.y=a;reg(bay,'Equipment bay '+(i+1)+' ('+bayNames[i]+' — material name from OBJ)','About 1.1 m tall on the deck edge (OBJ Bay_'+(i+1)+'). The MTL material names suggest fuel cell / chiller / avionics / water / lidar fits; which bay holds which is not stated, so the pairing here is assumed.');
+  const rcs=box(.4,.35,.4,M.rcs,dir.x*3.85,2.3,dir.z*3.85,spider);rcs.rotation.y=a;
+  reg(rcs,'RCS pod '+(i+1),'0.35 m pod at y≈2.3 m (OBJ). Six around the tank.')}
+ // top frame, docking port, radiators, solar masts, crane (OBJ)
+ const ring=mesh(new THREE.TorusGeometry(1.6,.07,10,48),M.deck,0,7.4,0,spider);ring.rotation.x=Math.PI/2;
+ reg(ring,'Top frame ring','Ø3.2 m at y=7.4 m (OBJ).');
+ for(let i=0;i<6;i++){const a=i/6*6.283;beam(spider,V(Math.sin(a)*2.6,6.05,Math.cos(a)*2.6),V(Math.sin(a)*1.6,7.4,Math.cos(a)*1.6),.05,M.rail)}
+ const port=cyl(.7,.7,.4,M.port,0,7.69,0,spider,32);
+ reg(port,'Docking port','Ø1.4 m, top at y=7.89 m above deck (OBJ). Spider body deck-to-port ≈7.9 m; with the 2.5 m skirt ≈10.4 m — against 12.0 m for the whole Spider in Primer 03/06 (16 Nov). Unresolved; see Sources.');
+ cyl(.55,.55,.12,M.dark,0,7.92,0,spider,32);
+ const radPos=[[1.87,1.08,0],[-1.87,1.08,0],[0,-2.15,1]];
+ radPos.forEach((p,i)=>{const r=box(p[2]?.05:2.5,2,p[2]?2.5:.05,M.radiator,p[0],7.79,p[2]?p[1]:p[1],spider);
+  if(!p[2]){r.scale.x=.02;r.scale.z=50} // thin panel in YZ plane for the ±X pair
+  reg(r,'Radiator '+(i+1),'2.0×2.5 m panel, y 6.79–8.79 m (OBJ). Three fitted.')});
+ [[0,2.4],[-2.08,-1.2]].forEach((p,i)=>{
+  const mast=cyl(.07,.07,5,M.port,p[0],9.89,p[1],spider,10);
+  reg(mast,'Solar mast '+(i+1),'5.0 m mast from y=7.39 m (OBJ).');
+  const panel=box(3,4,.06,M.solar,p[0],11.89,p[1],spider);panel.rotation.y=i?2.09:0;
+  reg(panel,'Solar panel '+(i+1),'3.0×4.0 m panel, top at y=13.89 m above deck (OBJ) — the tallest point of the Heavy geometry. Whether panels deploy only at L1 is not stated in the readable sources.')});
+ const cranePost=cyl(.08,.08,1.6,M.crane,1.3,7.59,-2,spider,10);
+ const craneBoom=box(3,.12,.12,M.crane,2.8,8.34,-2,spider);
+ reg(craneBoom,'Crane boom','3.0 m boom at y≈8.34 m on a 1.6 m post (OBJ Crane_post/Crane_boom). Cargo handling on the surface is otherwise undescribed in the readable sources — the ramp and crate below are assumed.');
+ beam(spider,V(4.25,8.34,-2),V(4.25,6.2,-2),.018,M.dark);
+ box(.5,.5,.5,M.crate2,4.25,5.9,-2,spider);
+ // six straight-slide engines
+ const bellProfile=[[.30,.81],[.42,.55],[.55,.2],[.60,-.3],[.63,-.8],[.70,-1.3],[.78,-1.8],[.82,-2.26]]
+  .map(p=>new THREE.Vector2(p[0],p[1]));
+ for(let i=0;i<6;i++){const a=i/6*6.283,dir=V(Math.sin(a),0,Math.cos(a)),tang=V(Math.cos(a),0,-Math.sin(a));
+  // fixed paired rails, r 1.4 → 7.94 at y 0.32–0.56 (OBJ)
+  [-1,1].forEach(s=>{const off=tang.clone().multiplyScalar(s*.76);
+   const rail=beam(spider,dir.clone().multiplyScalar(1.4).add(off).setY(.44),dir.clone().multiplyScalar(7.94).add(off).setY(.44),.09,M.rail);
+   reg(rail,'Slide rail (engine '+(i+1)+')','Paired straight rails, r≈1.4–7.94 m at deck level (OBJ Engine_'+(i+1)+'_rail). This is the straight slide: the carriage runs straight out, no hinge, no boom swing — replacing the 18 Nov fold-out (hinge at R 4.335 m, 3.05 m boom, 124.5°).');
+   for(let k=0;k<5;k++){const r=2.2+k*1.4;box(.16,.3,.16,M.deck,dir.x*r+off.x,.2,dir.z*r+off.z,spider)}});
+  // sliding carriage: chamber + bell, deployed bell centre R 8.33 (OBJ), exit y −2.26
+  const car=new THREE.Group();spider.add(car);
+  const block=box(1.9,.34,1.5,M.deck,0,.44,0,car);
+  reg(block,'Engine carriage '+(i+1),'Slides on the paired rails. Deployed bell centre R≈8.33 m (measured from OBJ); stowed position is not in the OBJ (deployed only) — the demo slides in to R≈4.35 m, assumed, just clear of the Ø7.0 m tank.');
+  const chamber=cyl(.31,.36,.6,M.chamber,0,.98,0,car,20);
+  reg(chamber,'Engine '+(i+1)+' chamber','Six engines, each 400 kN (89,900 lbf) (Primer 06, 16 Nov 2026). If one fails, the opposite is shut down and it touches down on four.');
+  cyl(.16,.22,.5,M.trunk,0,1.5,0,car,14);
+  const bell=mesh(new THREE.LatheGeometry(bellProfile,36),M.bell,0,0,0,car);
+  reg(bell,'Engine '+(i+1)+' bell','Exit Ø≈1.64 m at y=−2.26 m below deck, bell centre R≈8.33 m deployed, 18.35 m across opposite bells (measured from OBJ). Primer 06 (16 Nov, fold-out version) said 17.0 m deployed and arms tilted 15° out; the 18 Nov model bell exit was 1.48 m at R 7.76 m. The Heavy slide geometry is wider.');
+  const glow=mesh(new THREE.CircleGeometry(.72,24),track(new THREE.MeshBasicMaterial({color:0x201409,side:THREE.DoubleSide})),0,-2.24,0,car);
+  glow.rotation.x=Math.PI/2;
+  // dynamic stiffeners: tank anchor → carriage (OBJ stiffeners run deck→y2.85)
+  const mkStiff=s=>{const o=beam(spider,V(0,0,0),V(0,1,0),.07,M.stiff);o.userData.len0=1;
+   reg(o,'Stiffener (engine '+(i+1)+')','Diagonal brace from the tank at y≈2.85 m down to the carriage (OBJ stiffener span y 0.51–2.85 m). Drawn live so it follows the slide; its real articulation is not described in the readable sources.');
+   return o};
+  engines.push({car,dir,tang,stiffL:mkStiff(-1),stiffR:mkStiff(1),glow})}
+ label(spider,'Oxygen Ø7.0 m',V(5.6,5.2,0),'#9fd0ff',1.6);
+ label(spider,'Methane · bulkhead y 3.22 m',V(-6.2,2.2,0),'#9fe8b8',1.6);
+ label(spider,'Straight-slide rails ×6',V(0,.4,10.6),'#ffd166',1.7);
+ label(spider,'Bell R≈8.33 m · 18.35 m across',V(10.8,-1.6,4),'#ffb08a',1.6);
+ label(spider,'Docking port · solar to y 13.89 m',V(0,12.6,0),'#cfd8ea',1.6);
+}
+// slide + separation + crate state
+let slideU=1,slideTarget=1,liftU=0,liftTarget=0,crateU=0,crateTarget=0,cutOn=false,labelsOn=true;
+function applyMech(){
+ const Rr=lerp(4.35,8.33,smooth(slideU)); // stowed R assumed, deployed measured
+ engines.forEach(e=>{e.car.position.set(e.dir.x*Rr,0,e.dir.z*Rr);e.car.rotation.y=Math.atan2(e.dir.x,e.dir.z);
+  [-1,1].forEach((s,k)=>{const off=e.tang.clone().multiplyScalar(s*.76);
+   const a=e.dir.clone().multiplyScalar(3.55).add(off).setY(2.85);
+   const b=e.dir.clone().multiplyScalar(Rr-.3).add(off).setY(.6);
+   setBeam(k?e.stiffR:e.stiffL,a,b)})});
+ const lift=smooth(liftU);
+ spider.position.y=DECK+lift*14;spider.position.x=lift*7;spider.rotation.z=lift*.06;
+ const cu=smooth(crateU);
+ crate.position.set(0,lerp(1.55,.02,cu),lerp(3.4,11.5,cu));
+ crate.rotation.x=cu<.45?-.27*(cu/.45)*(1-cu/.45)*0:0;
+}
+applyMech();
+// ---------- info, caption, toast ----------
+let selName='LCB Cargo Spider — Straight Slide, v2 (14 Dec 2026)';
+let selSpec='Heavy Cargo Spider geometry (26 Nov 2026) on the 20.7 m Part B lander. Six 400 kN engines slide straight out on rails to R≈8.33 m, 18.35 m across. Cargo landed ≈122.5 t (Register 25). Tap any part for its figures.';
+function showInfo(n,s){selName=n;selSpec=s;$('iname').textContent=n;$('spec').textContent=s;drawVRInfo()}
+$('spec').textContent=selSpec;
+let toastT=null;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3400)}
+function caption(m){$('cap').textContent=m||''}
+// ---------- guided paths ----------
+const PATHS={
+ approach:{name:'Approach',stops:[
+  {p:V(38,26,46),look:V(0,16,0),cap:'Approach 1/3 — The whole landing stack on the surface: Part B lander (20.7 m) with the Cargo Spider on top, engines slid out clear of the 9.00 m hull. On the pad this stack is 137.3 m tall; the Spider is its top 12.0 m (Primer 03).'},
+  {p:V(20,30,24),look:V(0,27,0),cap:'Approach 2/3 — The Spider itself: Ø7.0 m methane and oxygen tanks on a Ø9.0 m deck, docking port and solar panels above. It rides down on top of the lander, burning from the lander’s tanks (Primer 06).'},
+  {p:V(13,4,17),look:V(0,8,0),cap:'Approach 3/3 — Ground level. Cargo door sill 1.55 m off the ground; Part B stays as rooms, 567 m³ on three levels. The Spider is the only piece that comes back (Primer 05).'}]},
+ slide:{name:'The Straight Slide',stops:[
+  {p:V(16,27,20),look:V(0,24,0),cap:'Straight Slide 1/3 — Deployed: six carriages at the ends of paired rails, bell centres R≈8.33 m, 18.35 m across opposite bells (measured from the 26 Nov OBJ). Next stop runs the slide in and back out.',act:()=>{slideTarget=1}},
+  {p:V(11,25.5,13),look:V(4,23.6,4),cap:'Straight Slide 2/3 — Running in. The 22 Nov Cargo Variant replaced the hinge-and-boom fold-out with this straight rail slide. Stowed radius here (R≈4.35 m) is assumed — the OBJ is deployed-only and the 22 Nov note could not be read (Google Docs not connected).',act:()=>{slideTarget=0;setTimeout(()=>slideTarget=1,4200)}},
+  {p:V(-15,21,16),look:V(0,22,0),cap:'Straight Slide 3/3 — Why out there: bells clear of the Ø9.0 m hull, thrust around the lander, and balance — lose one engine, shut down its opposite, touch down on four (Primer 06). Each engine 400 kN.',act:()=>{slideTarget=1}}]},
+ cargo:{name:'Cargo & Separation',stops:[
+  {p:V(10,5,18),look:V(0,3.4,4.5),cap:'Cargo 1/3 — The cargo door, sill 1.55 m up. About 122.5 t landed per flight (Register 25). Watch a crate come down the assumed ramp; door and ramp sizes are model assumptions, the sill height and tonnage are sourced.',act:()=>{crateTarget=1}},
+  {p:V(24,34,28),look:V(0,26,0),cap:'Cargo 2/3 — Separation: when the lander is down, the Spider lets go of the Part B skirt and climbs back to L1 on its own tanks, to wait for the next lander (Primer 04/06).',act:()=>{liftTarget=1}},
+  {p:V(34,30,40),look:V(4,30,0),cap:'Cargo 3/3 — What a flight leaves behind: Part B as a building on the Moon, Part C as a ready hull at L1, the nose cone as stainless stock, and the Spider flying again (Primer 05). Returning the Spider to the skirt now.',act:()=>{setTimeout(()=>{liftTarget=0;crateTarget=0},2600)}}]}
+};
+let path={id:null,idx:0},camTween=null;
+function goTo(p,look,dur){camTween={t:0,dur:dur||2.2,p0:rig.position.clone(),p1:p.clone(),
+ y0:yaw,pitch0:pitch};const d=look.clone().sub(p);
+ camTween.y1=Math.atan2(-d.x,-d.z);camTween.pitch1=Math.atan2(d.y,Math.hypot(d.x,d.z))}
+function runStop(){const P=PATHS[path.id];if(!P)return;const st=P.stops[path.idx];
+ goTo(st.p,st.look);caption(st.cap);if(st.act)st.act();refreshBar()}
+function startPath(id){path={id,idx:0};$('welcome').hidden=true;runStop()}
+function stepPath(d){const P=PATHS[path.id];if(!P)return;
+ path.idx=clamp(path.idx+d,0,P.stops.length-1);runStop()}
+// ---------- sources & conflicts ----------
+const SOURCES=
+'GOVERNING GEOMETRY — LCB_Heavy_Spider.obj/.stl/.mtl (Drive, uploaded 26 Nov 2026 evening): header “LCB Heavy Cargo Spider, Straight Slide, deployed. Units: meters. Y up. Working geometry, not a register entry.” All Spider dimensions in this model are measured from it: deck Ø9.0 m, skirt 2.5 m, tanks Ø7.0 m (methane y .76–3.22, oxygen 3.22–6.54, common bulkhead 3.22), six paired rails r≈1.4–7.94, bell centres R≈8.33 deployed, 18.35 m across, exit Ø≈1.64 at y −2.26, bays/RCS, docking port Ø1.4 top y 7.89, radiators, solar panels to y 13.89, 3.0 m crane boom.\n\n'+
+'MECHANISM — “Cargo Variant — Straight Slide (22 Nov 2026)” is the latest cargo-variant note and the OBJ is built to it, so the straight slide governs. Its text could not be read: it is a Google Doc and Google Docs is not connected (Drive itself is). Same for “Lunar Architecture V4 — 02 Cargo Spider” (25 Nov), the V4 logic review (26 Nov), the locked Split Variant reference (6 Sep) and Heavy SpiderVac baseline — titles/dates verified in Drive, bodies unread. Connect Google Docs and these can be checked properly.\n\n'+
+'FIGURES — Primer 03/04/05/06 (16 Nov 2026, readable images): stack 137.3 m, Ø9.00 m; Part B 20.7 m, Spider 12.0 m; cargo landed ≈122.5 t (Register 25); six engines × 400 kN; cargo door sill 1.55 m; Part B rooms 567 m³. LCB Spider Models HTML (18 Nov): column Ø4.6×5.3 m, 73 m³, ≈66 t propellant, cargo ≈149 t, hinge R 4.335 m, boom 3.05 m, 124.5° swing, bell exit 1.48 m at R 7.76 m, 17.0 m across.\n\n'+
+'CONFLICTS (unresolved, shown not hidden):\n'+
+'1. Mechanism: hinge fold-out (18 Nov) vs straight slide (22 Nov + 26 Nov geometry). Built: straight slide.\n'+
+'2. Tank: Ø4.6 m column / ≈66 t propellant (18 Nov) vs Ø7.0 m tanks (26 Nov). Built: Ø7.0 m; propellant mass for the Heavy tanks is not in any readable source, so none is claimed.\n'+
+'3. Cargo: ≈149 t (18 Nov, and a Primer 04 explicitly marked SUPERSEDED) vs ≈122.5 t Register 25 (16 Nov). Built: 122.5 t.\n'+
+'4. Deployed span: 17.0 m (16/18 Nov) vs 18.35 m measured (26 Nov). Built: 18.35 m.\n'+
+'5. Spider height: 12.0 m (Primer) vs ≈10.4 m deck-to-port incl. skirt, 16.4 m to solar top (OBJ). Both shown; which the 12.0 m includes is unstated.\n'+
+'6. No landing legs in the OBJ, and no stowed engine position (deployed only). Stowed R≈4.35 m, ramp, door size, crate and crew figures are labelled assumptions in-model.\n'+
+'7. “Heavy” vs standard Cargo Spider: whether the Heavy geometry replaces the V4 Cargo Spider or sits beside it is in the unread 25/26 Nov docs — that is the open decision.';
+// ---------- grouped menu (v6 pattern) ----------
+let qualityHigh=true,qualityTouched=false,snapOn=true,menuOpen=false,flatGroup='Start here';
+function applyQuality(){R.setPixelRatio(qualityHigh?Math.min(devicePixelRatio||1,2):Math.min(devicePixelRatio||1,1.35));
+ try{R.xr.setFoveation(qualityHigh?.35:.65)}catch(e){}
+ starLayers.forEach((l,i)=>l.visible=qualityHigh||i<2);
+ allMats.forEach(m=>{if(m.map)m.map.anisotropy=qualityHigh?MAXA:Math.min(4,MAXA)});size()}
+const ACTIONS=[];const act=(group,label,fn,on)=>ACTIONS.push({group,label,fn,on});
+act('Start here','Approach path',()=>startPath('approach'));
+act('Start here','The Straight Slide path',()=>startPath('slide'));
+act('Start here','Cargo & Separation path',()=>startPath('cargo'));
+act('Start here','Next stop',()=>stepPath(1));act('Start here','Back a stop',()=>stepPath(-1));
+act('Mechanism',()=>slideTarget?'Slide engines in':'Slide engines out',()=>{slideTarget=slideTarget?0:1;refresh()},()=>!slideTarget);
+act('Mechanism',()=>liftTarget?'Spider: return to Part B':'Spider: lift off Part B',()=>{liftTarget=liftTarget?0:1;refresh()},()=>!!liftTarget);
+act('Mechanism',()=>crateTarget?'Crate: back inside':'Crate: down the ramp',()=>{crateTarget=crateTarget?0:1;refresh()},()=>!!crateTarget);
+act('Mechanism',()=>cutOn?'Cutaway: off':'Cutaway: tanks & liquids',()=>{cutOn=!cutOn;
+ M.methane.opacity=M.oxygen.opacity=cutOn?.34:.92;M.methane.depthWrite=M.oxygen.depthWrite=!cutOn;
+ __liqCH4.visible=__liqLOX.visible=cutOn;refresh()},()=>cutOn);
+act('Views','Overview',()=>goTo(V(38,26,46),V(0,16,0)));
+act('Views','Deck & rails',()=>goTo(V(15,28,17),V(0,24,0)));
+act('Views','Bell close-up',()=>goTo(V(12,22.5,10),V(6,21.5,6)));
+act('Views','Cargo door',()=>goTo(V(9,4.5,17),V(0,3.4,4.5)));
+act('Views','Top: port & solar',()=>goTo(V(14,40,16),V(0,34,0)));
+act('Views','Ground, human scale',()=>goTo(V(13,1.8,13),V(0,14,0)));
+act('Display',()=>qualityHigh?'Quality: High':'Quality: Balanced',()=>{qualityHigh=!qualityHigh;qualityTouched=true;applyQuality();toast(qualityHigh?'Quality: High':'Quality: Balanced — smoother in the headset');refresh()},()=>qualityHigh);
+act('Display',()=>labelsOn?'Labels: on':'Labels: off',()=>{labelsOn=!labelsOn;labels.forEach(l=>l.visible=labelsOn);refresh()},()=>labelsOn);
+act('Display',()=>snapOn?'Snap turn: on':'Snap turn: off',()=>{snapOn=!snapOn;refresh()},()=>snapOn);
+act('Sources','Sources & conflicts',()=>{showInfo('Sources & conflicts',SOURCES);toast('Sources are in the info panel, top left')});
+const GROUPS=[['Start here','Three guided paths. Next/Back a stop moves along the path you are on.'],
+['Mechanism','Slide, separation, cargo handling, tank cutaway.'],
+['Views','Jump to a viewpoint; fly freely from there.'],
+['Display','Quality, labels, comfort.'],
+['Sources','What this was built from, and what disagrees.']];
+function refresh(){ // flat menu + VR menu
+ $('mtitle').textContent='Menu — '+flatGroup;
+ const g=GROUPS.find(x=>x[0]===flatGroup);$('msub').textContent=g?g[1]:'';
+ const chips=$('chips');chips.innerHTML='';
+ GROUPS.forEach(([name])=>{const b=document.createElement('button');b.textContent=name;
+  if(name===flatGroup)b.className='on';b.onclick=()=>{flatGroup=name;refresh()};chips.appendChild(b)});
+ const gb=$('gbtns');gb.innerHTML='';
+ ACTIONS.filter(a=>a.group===flatGroup).forEach(a=>{const b=document.createElement('button');
+  b.textContent=typeof a.label==='function'?a.label():a.label;
+  if(a.on&&a.on())b.className='on';b.onclick=()=>a.fn();gb.appendChild(b)});
+ try{drawVRMenu()}catch(e){/* VR panel not built yet on first refresh */}}
+function setMenu(open,group){menuOpen=open;if(group)flatGroup=group;$('menu').hidden=!open;refresh();refreshBar()}
+const bar=$('bar');let barBtns={};
+function barBtn(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;bar.appendChild(b);return b}
+barBtns.menu=barBtn('Menu',()=>setMenu(!menuOpen));
+barBtns.back=barBtn('‹ Back a stop',()=>stepPath(-1));
+barBtns.next=barBtn('Next stop ›',()=>stepPath(1));
+barBtns.slide=barBtn('Slide engines',()=>{slideTarget=slideTarget?0:1;refreshBar()});
+barBtns.lift=barBtn('Lift off',()=>{liftTarget=liftTarget?0:1;refreshBar()});
+function refreshBar(){barBtns.menu.textContent=menuOpen?'Close menu':'Menu';
+ barBtns.menu.className=menuOpen?'on':'';
+ const P=PATHS[path.id];
+ barBtns.back.style.display=barBtns.next.style.display=P?'':'none';
+ if(P){barBtns.next.textContent='Next stop '+(path.idx+1)+'/'+P.stops.length+' ›'}
+ barBtns.slide.textContent=slideTarget?'Slide engines in':'Slide engines out';
+ barBtns.lift.textContent=liftTarget?'Return to Part B':'Lift off Part B'}
+$('wApproach').onclick=()=>startPath('approach');
+$('wSlide').onclick=()=>startPath('slide');
+$('wCargo').onclick=()=>startPath('cargo');
+$('wGo').onclick=()=>{$('welcome').hidden=true;caption('Free exploration. Drag to look, W A S D to fly, tap a part for its figures. Menu has paths, mechanism demos and sources.')};
+refresh();refreshBar();
+// ---------- picking ----------
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();
+function pickAt(cx,cy){ptr.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(ptr,camera);
+ const hits=ray.intersectObjects(picks,false);
+ if(hits.length&&hits[0].object.userData.n)showInfo(hits[0].object.userData.n,hits[0].object.userData.s)}
+// ---------- flat controls: drag look, keys fly, pinch/wheel dolly ----------
+const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let drag=null,pinchD=0,moved=0;
+const cv=$('cv');
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,id:e.pointerId};moved=0;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);
+ yaw-=dx*.0042;pitch=clamp(pitch-dy*.0042,-1.45,1.45);drag.x=e.clientX;drag.y=e.clientY;camTween=null});
+cv.addEventListener('pointerup',e=>{if(drag&&moved<6)pickAt(e.clientX,e.clientY);drag=null});
+cv.addEventListener('wheel',e=>{e.preventDefault();camTween=null;
+ const f=V(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
+ rig.position.addScaledVector(f,-Math.sign(e.deltaY)*2.2)},{passive:false});
+cv.addEventListener('touchmove',e=>{if(e.touches.length===2){e.preventDefault();
+ const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+ if(pinchD){const f=V(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
+  rig.position.addScaledVector(f,(d-pinchD)*.03)}pinchD=d}},{passive:false});
+cv.addEventListener('touchend',()=>pinchD=0);
+function flyKeys(dt){const sp=(keys['shift']?26:9)*dt;
+ const f=V(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
+ const r=V(Math.cos(yaw),0,-Math.sin(yaw));let m=false;
+ if(keys['w']){rig.position.addScaledVector(f,sp);m=true}if(keys['s']){rig.position.addScaledVector(f,-sp);m=true}
+ if(keys['d']){rig.position.addScaledVector(r,sp);m=true}if(keys['a']){rig.position.addScaledVector(r,-sp);m=true}
+ if(keys['r'])rig.position.y+=sp;if(keys['f'])rig.position.y-=sp;
+ if(keys['q'])yaw+=1.6*dt;if(keys['e'])yaw-=1.6*dt;
+ if(m)camTween=null;rig.position.y=Math.max(.6,rig.position.y)}
+// ---------- VR: controllers, menu + info panels, snap turn ----------
+let inVR=false,vrGroup=null,vrMenuOn=false,vrInfoOn=true,snapCool=0,btnCool={};
+const PW=1024,PH=1024,pcv=document.createElement('canvas');pcv.width=PW;pcv.height=PH;
+const ptex=new THREE.CanvasTexture(pcv);ptex.anisotropy=MAXA;
+const vrPanel=mesh(new THREE.PlaneGeometry(.86,.86),new THREE.MeshBasicMaterial({map:ptex,transparent:true,side:THREE.DoubleSide}),0,0,0,S);
+vrPanel.visible=false;vrPanel.renderOrder=10;
+const icv=document.createElement('canvas');icv.width=1024;icv.height=640;
+const itex=new THREE.CanvasTexture(icv);itex.anisotropy=MAXA;
+const vrInfo=mesh(new THREE.PlaneGeometry(.92,.575),new THREE.MeshBasicMaterial({map:itex,transparent:true,side:THREE.DoubleSide}),0,0,0,S);
+vrInfo.visible=false;vrInfo.renderOrder=10;
+let vrItems=[];
+function wrap(g,text,x,y,maxW,lh,maxLines){const words=text.split(/\s+/);let line='',lines=0;
+ for(const w of words){const t=line?line+' '+w:w;
+  if(g.measureText(t).width>maxW&&line){g.fillText(line,x,y);y+=lh;line=w;if(++lines>=maxLines)return y}else line=t}
+ if(line&&lines<maxLines)g.fillText(line,x,y);return y+lh}
+function drawVRInfo(){const g=icv.getContext('2d');g.fillStyle='rgba(8,11,18,.92)';g.fillRect(0,0,1024,640);
+ g.strokeStyle='rgba(232,228,218,.4)';g.lineWidth=3;g.strokeRect(4,4,1016,632);
+ g.fillStyle='#f2ead8';g.fillRect(920,14,76,60);g.fillStyle='#14171c';g.font='bold 44px system-ui,sans-serif';g.textAlign='center';g.fillText('\u2013',958,60);g.textAlign='left';g.fillStyle='#9fd0ff';g.font='bold 40px system-ui,sans-serif';wrap(g,selName,36,64,860,48,2);
+ g.fillStyle='#e8e2d2';g.font='30px system-ui,sans-serif';wrap(g,selSpec,36,170,950,40,11);
+ itex.needsUpdate=true}
+function drawVRMenu(){const g=pcv.getContext('2d');g.fillStyle='rgba(8,11,18,.94)';g.fillRect(0,0,PW,PH);
+ g.strokeStyle='rgba(232,228,218,.4)';g.lineWidth=3;g.strokeRect(4,4,PW-8,PH-8);
+ g.fillStyle='#9fd0ff';g.font='bold 38px system-ui,sans-serif';
+ g.fillText(vrGroup?('Menu: '+vrGroup):'Cargo Spider v2: menu',36,58);g.fillStyle='#f2ead8';g.fillRect(PW-104,14,76,60);g.fillStyle='#14171c';g.font='bold 44px system-ui,sans-serif';g.textAlign='center';g.fillText('\u2013',PW-66,60);g.textAlign='left';
+ vrItems=[];
+ const items=vrGroup?[{label:'‹ Back to menu',fn:()=>{vrGroup=null;drawVRMenu()}}]
+   .concat(ACTIONS.filter(a=>a.group===vrGroup).map(a=>({label:typeof a.label==='function'?a.label():a.label,fn:a.fn,on:a.on&&a.on()})))
+  :GROUPS.map(([name])=>({label:name+' ›',fn:()=>{vrGroup=name;drawVRMenu()}}));
+ items.forEach((it,i)=>{const y=104+i*86;it.y0=y;it.y1=y+74;vrItems.push(it);
+  g.fillStyle=it.on?'rgba(29,79,143,.95)':'rgba(34,38,45,.95)';g.fillRect(32,y,PW-64,74);
+  g.strokeStyle='rgba(232,228,218,.35)';g.strokeRect(32,y,PW-64,74);
+  g.fillStyle='#f2ead8';g.font='34px system-ui,sans-serif';g.textBaseline='middle';
+  g.fillText(it.label,56,y+40);g.textBaseline='alphabetic'});
+ g.fillStyle='#cfc9ba';g.font='25px system-ui,sans-serif';
+ g.fillText('Left stick flies · right stick turns · trigger selects · X menu · Y info · \u2013 reduces panel (X/Y bring it back)',36,PH-30);
+ ptex.needsUpdate=true}
+drawVRInfo();drawVRMenu();
+const controllers=[];
+for(let i=0;i<2;i++){const c=R.xr.getController(i);rig.add(c);
+ const line=mesh(new THREE.BufferGeometry().setFromPoints([V(0,0,0),V(0,0,-30)]),
+  new THREE.LineBasicMaterial({color:0x9fd0ff,transparent:true,opacity:.55}),0,0,0,c);
+ c.addEventListener('selectstart',()=>vrSelect(c));controllers.push(c)}
+function vrSelect(c){const m=new THREE.Matrix4().extractRotation(c.matrixWorld);
+ ray.ray.origin.setFromMatrixPosition(c.matrixWorld);
+ ray.ray.direction.set(0,0,-1).applyMatrix4(m);
+ if(vrMenuOn){const hit=ray.intersectObject(vrPanel,false);
+  if(hit.length&&hit[0].uv){const px=hit[0].uv.x*PW,py=(1-hit[0].uv.y)*PH;
+   if(px>=PW-104&&px<=PW-28&&py>=14&&py<=74){vrMenuOn=false;return}
+   const it=vrItems.find(x=>py>=x.y0&&py<=x.y1);if(it){it.fn();drawVRMenu();return}}}
+ if(vrInfoOn){const ih=ray.intersectObject(vrInfo,false);
+  if(ih.length&&ih[0].uv){const ipx=ih[0].uv.x*1024,ipy=(1-ih[0].uv.y)*640;
+   if(ipx>=920&&ipx<=996&&ipy>=14&&ipy<=74){vrInfoOn=false;return}}}
+ const hits=ray.intersectObjects(picks,false);
+ if(hits.length&&hits[0].object.userData.n){showInfo(hits[0].object.userData.n,hits[0].object.userData.s);vrInfoOn=true}}
+function placeVRPanels(){const head=V(0,0,0);camera.getWorldPosition(head);
+ const fwd=V(0,0,-1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()));fwd.y=0;fwd.normalize();
+ const right=V(-fwd.z,0,fwd.x);
+ vrPanel.position.copy(head).addScaledVector(fwd,1.15).add(V(0,-.18,0));
+ vrPanel.lookAt(head.x,vrPanel.position.y,head.z);
+ vrInfo.position.copy(head).addScaledVector(fwd,1.25).addScaledVector(right,-.95).add(V(0,.05,0));
+ vrInfo.lookAt(head.x,vrInfo.position.y,head.z)}
+function pollVR(dt){const ses=R.xr.getSession();if(!ses)return;
+ snapCool-=dt;
+ for(const src of ses.inputSources){const gp=src.gamepad;if(!gp)continue;
+  const ax=gp.axes[2]||0,ay=gp.axes[3]||0,hand=src.handedness;
+  const btn=i=>gp.buttons[i]&&gp.buttons[i].pressed;
+  const edge=(k,v)=>{const was=btnCool[k];btnCool[k]=v;return v&&!was};
+  if(hand==='left'){
+   if(Math.abs(ax)>.12||Math.abs(ay)>.12){camTween=null;
+    const fwd=V(0,0,-1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()));fwd.y=0;fwd.normalize();
+    const right=V(-fwd.z,0,fwd.x);
+    rig.position.addScaledVector(fwd,-ay*7*dt).addScaledVector(right,ax*7*dt);
+    rig.position.y=Math.max(.6,rig.position.y)}
+   if(edge('x',btn(4))){vrMenuOn=!vrMenuOn;if(vrMenuOn)drawVRMenu()}
+   if(edge('y',btn(5)))vrInfoOn=!vrInfoOn;
+   if(btn(1))rig.position.y=Math.max(.6,rig.position.y-5*dt); // squeeze: down
+  }else if(hand==='right'){
+   if(snapOn){if(Math.abs(ax)>.6&&snapCool<=0){rig.rotation.y+=(ax>0?-1:1)*Math.PI/6;snapCool=.35}}
+   else if(Math.abs(ax)>.12)rig.rotation.y-=ax*1.8*dt;
+   if(Math.abs(ay)>.12){rig.position.y=Math.max(.6,rig.position.y-ay*6*dt);camTween=null}
+   if(edge('a',btn(4))){stepPath(1)}
+  }}}
+if(navigator.xr&&navigator.xr.isSessionSupported){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{
+ if(ok){const b=$('vrBtn');b.hidden=false;
+  b.onclick=()=>navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']})
+   .then(s=>R.xr.setSession(s)).catch(e=>toast('VR session failed: '+e.message))}}).catch(()=>{})}
+R.xr.addEventListener('sessionstart',()=>{inVR=true;$('welcome').hidden=true;
+ if(!qualityTouched){qualityHigh=false;applyQuality()}
+ rig.position.set(30,24,38);rig.rotation.set(0,0,0);lookAtPoint(V(0,16,0));
+ vrMenuOn=false;vrInfoOn=true;toast('')});
+R.xr.addEventListener('sessionend',()=>{inVR=false;vrPanel.visible=vrInfo.visible=false;
+ if(!qualityTouched){qualityHigh=true;applyQuality()}
+ rig.rotation.set(0,0,0);rig.position.set(36,27,44);lookAtPoint(V(0,15,0))});
+// ---------- resize + main loop ----------
+function size(){R.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+let last=performance.now(),elapsed=0;
+function animate(now){const dt=Math.min(.05,(now-last)/1000);last=now;elapsed+=dt;
+ // mechanism easing
+ const ease=(cur,tgt,rate)=>cur+clamp(tgt-cur,-rate*dt,rate*dt);
+ slideU=ease(slideU,slideTarget,.16);liftU=ease(liftU,liftTarget,.09);crateU=ease(crateU,crateTarget,.22);
+ applyMech();
+ engines.forEach((e,i)=>{const hot=liftU>.02&&liftU<.98;
+  e.glow.material.color.setHex(hot?0xffa040:0x201409)});
+ if(camTween){camTween.t+=dt/camTween.dur;const u=smooth(camTween.t);
+  rig.position.lerpVectors(camTween.p0,camTween.p1,u);
+  let dy=camTween.y1-camTween.y0;while(dy>Math.PI)dy-=6.283;while(dy<-Math.PI)dy+=6.283;
+  yaw=camTween.y0+dy*u;pitch=lerp(camTween.pitch0,camTween.pitch1,u);
+  if(camTween.t>=1)camTween=null}
+ if(inVR){pollVR(dt);
+  vrPanel.visible=vrMenuOn;vrInfo.visible=vrInfoOn;
+  if(vrMenuOn||vrInfoOn)placeVRPanels();
+ }else{flyKeys(dt);camera.position.set(0,0,0);
+  camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0)}
+ R.render(S,camera)}
+R.setAnimationLoop(animate);
+})();
+</script>
+<script>
+/* Panel-reduce system (14 Dec 2026): every panel gets a big top-right
+   minimise button; collapsing leaves a labelled pill that reopens it.
+   Master Hide/Show all panels button bottom-left, or press H. */
+(function(){
+"use strict";
+var PANELS = [{"id": "info", "label": "Info"}, {"id": "cap", "label": "Caption", "external": true}, {"id": "menu", "label": "Menu"}, {"id": "welcome", "label": "Start"}, {"id": "bar", "label": "Controls"}];
+var state = {};
+function isVisible(el){ return !!el && !el.hidden && getComputedStyle(el).display !== 'none'; }
+function makePill(cfg, rect){
+  var pill = document.createElement('button');
+  pill.type = 'button'; pill.className = 'reduce-pill';
+  pill.textContent = cfg.label + ' +';
+  pill.setAttribute('aria-label', 'Reopen ' + cfg.label + ' panel');
+  if (cfg.id === 'welcome'){ pill.style.left = '12px'; pill.style.bottom = '80px'; }
+  else if (rect){
+    pill.style.right = Math.max(8, window.innerWidth - rect.right + 8) + 'px';
+    if (rect.top > window.innerHeight / 2) pill.style.bottom = Math.max(8, window.innerHeight - rect.bottom + 8) + 'px';
+    else pill.style.top = Math.max(8, rect.top + 8) + 'px';
+  } else { pill.style.right = '12px'; pill.style.top = '12px'; }
+  pill.addEventListener('click', function(ev){ ev.stopPropagation(); expand(cfg.id); });
+  document.body.appendChild(pill);
+  return pill;
+}
+function collapse(id){
+  var s = state[id]; if (!s || s.collapsed) return;
+  var rect = s.el.getBoundingClientRect();
+  s.collapsed = true;
+  s.el.classList.add('panel-reduced');
+  if (s.btn) s.btn.style.display = 'none';
+  s.pill = makePill(s.cfg, rect);
+}
+function expand(id){
+  var s = state[id]; if (!s) return;
+  s.collapsed = false;
+  s.el.classList.remove('panel-reduced');
+  if (s.el.hidden) s.el.hidden = false;
+  if (s.pill){ s.pill.remove(); s.pill = null; }
+  if (s.btn) s.btn.style.display = '';
+  syncExternal();
+}
+function syncExternal(){
+  PANELS.forEach(function(cfg){
+    if (!cfg.external) return;
+    var s = state[cfg.id]; if (!s || !s.btn) return;
+    var show = !s.collapsed && isVisible(s.el) && (cfg.id !== 'cap' || s.el.textContent.trim().length > 0);
+    s.btn.style.display = show ? 'flex' : 'none';
+    if (show){
+      var r = s.el.getBoundingClientRect();
+      s.btn.style.left = Math.max(4, r.right - 56) + 'px';
+      s.btn.style.top = Math.max(4, r.top + 8) + 'px';
+    }
+  });
+}
+PANELS.forEach(function(cfg){
+  var el = document.getElementById(cfg.id);
+  if (!el) return;
+  el.setAttribute('data-reducible', cfg.id);
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'reduce-btn' + (cfg.external ? ' external' : (cfg.id === 'bar' ? ' inbar' : ''));
+  btn.textContent = '\u2013';
+  btn.title = 'Reduce ' + cfg.label + ' panel';
+  btn.setAttribute('aria-label', 'Reduce ' + cfg.label + ' panel');
+  btn.addEventListener('pointerdown', function(ev){ ev.stopPropagation(); });
+  btn.addEventListener('click', function(ev){ ev.stopPropagation(); collapse(cfg.id); });
+  if (cfg.external) document.body.appendChild(btn); else el.appendChild(btn);
+  state[cfg.id] = { cfg: cfg, el: el, btn: btn, pill: null, collapsed: false };
+  /* If the app itself reopens a collapsed panel (e.g. Menu button), follow it. */
+  var prevHidden = el.hidden;
+  new MutationObserver(function(){
+    var s = state[cfg.id];
+    /* App reopening the menu (hidden true -> false) also un-collapses it;
+       collapsing itself does not change `hidden`, so it stays collapsed. */
+    if (s.collapsed && cfg.id === 'menu' && prevHidden && !el.hidden) expand(cfg.id);
+    prevHidden = el.hidden;
+    syncExternal();
+  }).observe(el, { attributes: true, attributeFilter: ['hidden', 'class'], childList: true, characterData: true, subtree: cfg.id === 'cap' });
+});
+var master = document.createElement('button');
+master.type = 'button'; master.id = 'masterPanels';
+master.textContent = 'Hide all panels';
+master.setAttribute('aria-label', 'Hide all panels');
+master.setAttribute('aria-pressed', 'false');
+function toggleAll(){
+  var hidden = document.body.classList.toggle('panels-all-hidden');
+  master.textContent = hidden ? 'Show panels' : 'Hide all panels';
+  master.setAttribute('aria-label', hidden ? 'Show panels' : 'Hide all panels');
+  master.setAttribute('aria-pressed', hidden ? 'true' : 'false');
+  syncExternal();
+}
+master.addEventListener('click', function(ev){ ev.stopPropagation(); toggleAll(); });
+document.body.appendChild(master);
+window.addEventListener('keydown', function(e){
+  if ((e.key === 'h' || e.key === 'H') && !e.metaKey && !e.ctrlKey && !e.altKey) toggleAll();
+});
+window.addEventListener('resize', syncExternal);
+setInterval(syncExternal, 400);
+syncExternal();
+})();
+</script>
+</body></html>

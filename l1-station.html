@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LCB L1 Station: Three Gravity Arms (VR) v7</title>
+<style>
+/* VOICE: engineering review model with two dogs along for the ride
+   IDEA: walk, ride and fly the station in VR; detail fills in as you get close
+   PICTURE: station with three hull-column arms, pods, decks, walkers, two Labradors
+   COLOUR: deep space navy, steel shells, methane green, oxygen blue, amber for habitat
+   TYPE: system sans; LAYOUT: full-screen canvas, hideable panels, VR panels in the headset */
+/* v5 look: warm dark cards, procedural textures, three guided paths, after the Coil Haul tunnel model and pill buttons, after the Coil Haul tunnel model */
+:root{color-scheme:dark;--bg:#03050c;--fg:#f2ead8;--dim:#cfc9ba;--accent:#6fb1ff;--accent-deep:#1d4f8f;--card:rgba(10,12,15,.80);--line:rgba(232,228,218,.24)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.panel{position:fixed;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#info{top:calc(env(safe-area-inset-top,0px) + 12px);left:max(12px,env(safe-area-inset-left,0px));width:min(390px,calc(100vw - 24px));max-height:42vh;overflow:auto;z-index:5}
+#info h1{font-size:17px;margin:0 0 6px;font-weight:650;letter-spacing:.2px}
+#spec{font-size:13px;line-height:1.5;color:var(--dim);white-space:pre-line}
+#hint{font-size:12px;line-height:1.55;color:var(--dim);margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+#hint b{color:var(--fg)}
+#grav{font-size:13.5px;color:#ffcf8a;margin-top:8px;font-weight:650}
+#cap{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 74px);width:min(720px,calc(100vw - 28px));font-size:13.5px;line-height:1.5;color:#e8e2d2;max-height:20vh;overflow:auto;z-index:4;text-align:center}
+#cap:empty{display:none}
+#bar{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;gap:8px;padding:8px;border-radius:999px;z-index:7;max-width:calc(100vw - 16px);overflow-x:auto}
+button{font:inherit;font-size:13.5px;min-height:42px;padding:9px 16px;border-radius:999px;border:1px solid rgba(232,228,218,.35);background:#22262d;color:var(--fg);cursor:pointer;white-space:nowrap;flex:none}
+button:hover{background:#2c333e}
+button.on{background:var(--accent-deep);border-color:var(--accent)}
+button.primary{background:var(--accent-deep);border-color:var(--accent);font-weight:650}
+button:focus-visible{outline:2px solid #8fb8ff;outline-offset:2px}
+#menu{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 74px);width:min(680px,calc(100vw - 24px));z-index:8;padding:14px}
+#menu[hidden]{display:none}
+#menu h2{font-size:15px;margin:0 0 4px}
+#menu .sub{font-size:12.5px;color:var(--dim);margin:0 0 10px;line-height:1.5}
+#groupChips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+#groupChips button{min-height:38px;padding:7px 13px;font-size:13px}
+#groupBtns{display:flex;gap:8px;flex-wrap:wrap}
+#groupBtns button{min-height:46px}
+#welcome{left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 28px));z-index:10;padding:22px 24px}
+#welcome[hidden]{display:none}
+#welcome h1{font-size:21px;margin:0 0 8px;font-weight:650}
+#welcome p{font-size:14px;line-height:1.55;color:var(--dim);margin:7px 0}
+#welcome b{color:var(--fg)}
+#welcome .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .28s ease;z-index:15}
+#vrBtn{top:calc(env(safe-area-inset-top,0px) + 12px);right:max(12px,env(safe-area-inset-right,0px));background:var(--accent-deep);border-color:var(--accent);padding:12px 20px;border-radius:999px;z-index:9;font-weight:700;letter-spacing:.4px}
+#tray{top:calc(env(safe-area-inset-top,0px) + 70px);right:max(12px,env(safe-area-inset-right,0px));width:150px;display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow:auto;z-index:6}
+#tray .ph{display:flex;flex-direction:column;gap:4px}
+#tray img{width:100%;border-radius:8px;display:block}
+#tray button{min-height:32px;padding:4px 10px;font-size:12px}
+#toast{left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 66px);font-size:13.5px;z-index:11}
+#err{top:0;left:0;right:0;z-index:20;background:#7a1f1f;border-radius:0;font-size:13px}
+#restore{right:max(12px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:44px;height:44px;padding:0;border-radius:999px;z-index:7}
+.swatches{display:flex;gap:9px 12px;flex-wrap:wrap;font-size:11.5px;color:var(--dim);margin-top:8px}
+.sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+body.nopanels #info,body.nopanels #cap,body.nopanels #bar,body.nopanels #menu{display:none}
+body.menuopen #cap{bottom:calc(env(safe-area-inset-bottom,0px) + 340px)}
+@media (max-width:700px){#info{max-width:calc(100vw - 150px);max-height:34vh}#welcome{padding:18px}#cap{bottom:calc(env(safe-area-inset-bottom,0px) + 70px)}}
+
+/* panel-reduce (14 Dec 2026): big top-right minimise button on every panel */
+.reduce-btn{position:absolute;top:8px;right:8px;width:48px;height:48px;min-width:48px;min-height:48px;padding:0;border-radius:999px;font-size:30px;line-height:1;font-weight:700;background:#f2ead8;color:#14171c;border:2px solid #14171c;z-index:35;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.45);flex:none}
+.reduce-btn:hover{background:#fff7e6}
+.reduce-btn.external{position:fixed}
+.reduce-btn.inbar{position:static;order:999}
+[data-reducible]{padding-right:68px !important}
+#bar[data-reducible]{padding-right:8px !important}
+.panel-reduced{display:none !important}
+.reduce-pill{position:fixed;z-index:45;min-height:52px;padding:12px 20px;border-radius:999px;background:rgba(10,12,15,.94);color:#f2ead8;border:2px solid rgba(242,234,216,.8);font:700 15px system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5);white-space:nowrap}
+#masterPanels{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:60;min-height:56px;padding:14px 22px;border-radius:999px;background:#f2ead8;color:#14171c;border:2px solid #14171c;font:700 16px system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.55)}
+@media (max-width:700px){#masterPanels{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}}
+body.panels-all-hidden .panel:not(#vrBtn):not(#err),body.panels-all-hidden #hud,body.panels-all-hidden #legend,body.panels-all-hidden .reduce-pill,body.panels-all-hidden .reduce-btn.external,body.nopanels .reduce-pill,body.nopanels .reduce-btn.external{display:none !important}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="err" class="panel" hidden></div>
+<div id="info" class="panel">
+ <h1 id="iname">LCB L1 station with three gravity arms — v7 (14 Dec 2026)</h1>
+ <div id="spec"></div>
+ <div class="swatches"><span><i class="sw" style="background:#3fcf7a"></i>Methane</span><span><i class="sw" style="background:#3f86ff"></i>Oxygen</span><span><i class="sw" style="background:#f2b33d"></i>1 g module</span><span><i class="sw" style="background:#ff8a5c"></i>Pods inner</span><span><i class="sw" style="background:#e05656"></i>Pods outer</span><span><i class="sw" style="background:#4fd1e8"></i>Loop cabs</span><span><i class="sw" style="background:#e8d98a"></i>Stays</span></div>
+ <div id="grav">Gravity: —</div>
+ <div id="hint"><b>Quest:</b> left stick moves, right stick turns (snap by default), trigger taps parts and menu buttons, grip grabs the model in table view. <b>Desktop:</b> drag to look, scroll to zoom, W A S D walks inside decks, Q/E turns. <b>Phone:</b> drag, pinch, tap a part; touch and hold in a deck to walk forward. Everything else is in the <b>Menu</b> below.</div>
+</div>
+<button id="vrBtn" class="panel" hidden>ENTER VR</button>
+<div id="tray" class="panel" hidden></div>
+<div id="toast" class="panel" hidden></div>
+<div id="cap" class="panel"></div>
+<div id="menu" class="panel" hidden>
+ <h2 id="menuTitle">Menu</h2>
+ <p class="sub" id="menuSub"></p>
+ <div id="groupChips"></div>
+ <div id="groupBtns"></div>
+</div>
+<div id="welcome" class="panel">
+ <h1>LCB L1 Station — Three Gravity Arms</h1>
+ <p>A spinning station at Earth–Moon L1: three 243 m arms, each four hulls end to end, ending in a habitat module at <b>full 1 g</b>. Gravity grows as you travel outward — the readout at top left tells you where you are.</p>
+ <p><b>In a headset:</b> tap <b>ENTER VR</b> (top right), then open the menu with the <b>X</b> button and choose a path under <b>Start here</b> — or pick <b>Views → Station size</b> and wander.</p>
+ <p><b>On a screen:</b> drag to look around, scroll or pinch to zoom, tap any part for its figures. Three guided paths take you place to place; use <b>Next stop</b> / <b>Back a stop</b> in the bottom bar (or the VR menu) whenever you are ready to move on.</p>
+ <div class="row">
+  <button id="welcomeEng" class="primary" type="button">The Engineer's Path</button>
+  <button id="welcomeLive" type="button">Living at 1 g</button>
+  <button id="welcomeArr" type="button">Arrival</button>
+  <button id="welcomeGo" type="button">Explore on my own</button>
+ </div>
+</div>
+<div id="bar" class="panel"></div>
+<div id="fade"></div>
+<button id="restore" class="panel" hidden>◱</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+function fail(m){const e=$('err');e.hidden=false;e.textContent=m}
+addEventListener('error',e=>fail('Page error: '+e.message));
+if(!window.THREE){fail('The 3D library did not load. Check the network and reload.');return}
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const angDiff=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d};
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+
+// ---------------- renderer, scene, hierarchy ----------------
+const cv=$('cv');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+try{if(THREE.ACESFilmicToneMapping!==undefined){R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.12}}catch(e){}
+try{if(THREE.sRGBEncoding!==undefined)R.outputEncoding=THREE.sRGBEncoding}catch(e){}
+R.xr.enabled=true;R.localClippingEnabled=true;
+try{R.xr.setReferenceSpaceType('local-floor')}catch(e){}
+try{if(typeof R.xr.setFoveation==='function')R.xr.setFoveation(.6)}catch(e){}
+const S=new THREE.Scene();S.background=new THREE.Color(0x03050c);
+const camera=new THREE.PerspectiveCamera(60,1,0.05,9000);
+const rig=new THREE.Group();S.add(rig);const tiltG=new THREE.Group();rig.add(tiltG);tiltG.add(camera);
+const headlamp=new THREE.SpotLight(0xfff2d8,1.6,40,.65,.6,1.2);headlamp.visible=false;
+camera.add(headlamp);camera.add(headlamp.target);headlamp.target.position.set(0,0,-3);
+const pivot=new THREE.Group();S.add(pivot);   // the part a grip grabs
+const world=new THREE.Group();pivot.add(world); // scaled and turned for table / big / station size
+const rotor=new THREE.Group(),aft=new THREE.Group();world.add(rotor,aft);
+world.add(new THREE.AmbientLight(0xa79f92,0.30));
+world.add(new THREE.HemisphereLight(0xffe6c4,0x1c2436,0.38));
+const sunL=new THREE.DirectionalLight(0xfff0d0,2.7);sunL.position.set(120,80,600);world.add(sunL,sunL.target);
+const fillL=new THREE.DirectionalLight(0x7d9cc9,0.38);fillL.position.set(-300,200,-300);world.add(fillL,fillL.target);
+const rimL=new THREE.DirectionalLight(0x9fd0ff,0.75);rimL.position.set(-200,-160,-600);world.add(rimL,rimL.target);
+// starfield (v6): magnitude-varied layers + Milky Way band, fixed to the scene as deep backdrop
+const starLayers=[];
+{const sc=document.createElement('canvas');sc.width=sc.height=64;const sg=sc.getContext('2d');
+ const grd=sg.createRadialGradient(32,32,0,32,32,32);grd.addColorStop(0,'rgba(255,255,255,1)');grd.addColorStop(.3,'rgba(255,255,255,.9)');grd.addColorStop(1,'rgba(255,255,255,0)');
+ sg.fillStyle=grd;sg.fillRect(0,0,64,64);const starTex=new THREE.CanvasTexture(sc);
+ const mkStars=(n,sz,col,op,band)=>{const g=new THREE.BufferGeometry(),p=[];
+  for(let i=0;i<n;i++){let x,y,z;
+   if(band){const a=Math.random()*Math.PI*2,off=(Math.random()+Math.random()+Math.random()-1.5)*.16;
+    x=Math.cos(a);y=off;z=Math.sin(a);const ca=Math.cos(.7),sa=Math.sin(.7),y2=y*ca-z*sa,z2=y*sa+z*ca;y=y2;z=z2}
+   else{const u=Math.random()*2-1,a=Math.random()*Math.PI*2,s2=Math.sqrt(1-u*u);x=s2*Math.cos(a);y=u;z=s2*Math.sin(a)}
+   const d=2700+Math.random()*900;p.push(x*d,y*d,z*d)}
+  g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+  const pts=new THREE.Points(g,new THREE.PointsMaterial({color:col,size:sz,sizeAttenuation:false,map:starTex,transparent:true,opacity:op,depthWrite:false}));
+  S.add(pts);starLayers.push(pts);return pts};
+ mkStars(5200,1.7,0x9db4dc,.55,false);          // faint field
+ mkStars(2400,2.6,0xaebfe0,.8,false);
+ mkStars(650,4.4,0xfff3da,.98,false);           // bright stars
+ mkStars(3600,1.9,0xcdd8f2,.34,true);           // Milky Way band
+ // sun glare sprite (cheap bloom substitute, no post-processing)
+ const gc=document.createElement('canvas');gc.width=gc.height=256;const gg=gc.getContext('2d');
+ const rg=gg.createRadialGradient(128,128,0,128,128,128);
+ rg.addColorStop(0,'rgba(255,252,240,1)');rg.addColorStop(.08,'rgba(255,240,200,.95)');rg.addColorStop(.3,'rgba(255,214,140,.35)');rg.addColorStop(1,'rgba(255,200,120,0)');
+ gg.fillStyle=rg;gg.fillRect(0,0,256,256);
+ gg.strokeStyle='rgba(255,240,210,.5)';gg.lineWidth=3;
+ gg.beginPath();gg.moveTo(0,128);gg.lineTo(256,128);gg.moveTo(128,0);gg.lineTo(128,256);gg.stroke();
+ const glare=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+ glare.position.set(420,280,2900);glare.scale.set(1500,1500,1);S.add(glare);starLayers.push(glare)}
+const clipPlane=new THREE.Plane(new THREE.Vector3(0,-1,0),0),clipW=new THREE.Plane();
+// v6: procedural equirect environment (dark space, sun disc, Earth-blue glow, warm bounce) for PBR reflections
+try{const ec=document.createElement('canvas');ec.width=1024;ec.height=512;const eg=ec.getContext('2d');
+ eg.fillStyle='#05070d';eg.fillRect(0,0,1024,512);
+ let grd2=eg.createRadialGradient(768,150,0,768,150,340);grd2.addColorStop(0,'rgba(255,246,220,1)');grd2.addColorStop(.05,'rgba(255,236,190,.95)');grd2.addColorStop(.25,'rgba(255,210,140,.28)');grd2.addColorStop(1,'rgba(255,210,140,0)');
+ eg.fillStyle=grd2;eg.fillRect(0,0,1024,512);
+ grd2=eg.createRadialGradient(250,330,0,250,330,300);grd2.addColorStop(0,'rgba(90,150,235,.75)');grd2.addColorStop(.4,'rgba(60,110,200,.3)');grd2.addColorStop(1,'rgba(60,110,200,0)');
+ eg.fillStyle=grd2;eg.fillRect(0,0,1024,512);
+ grd2=eg.createLinearGradient(0,380,0,512);grd2.addColorStop(0,'rgba(120,90,60,0)');grd2.addColorStop(1,'rgba(150,110,70,.4)');
+ eg.fillStyle=grd2;eg.fillRect(0,380,1024,132);
+ for(let i=0;i<700;i++){eg.fillStyle='rgba(255,255,255,'+(.25+Math.random()*.75)+')';eg.fillRect(Math.random()*1024,Math.random()*512,1.6,1.6)}
+ const envTex=new THREE.CanvasTexture(ec);
+ if(THREE.EquirectangularReflectionMapping!==undefined)envTex.mapping=THREE.EquirectangularReflectionMapping;
+ if(THREE.sRGBEncoding!==undefined)envTex.encoding=THREE.sRGBEncoding;
+ if(THREE.PMREMGenerator){const pm=new THREE.PMREMGenerator(R);const envRT=pm.fromEquirectangular(envTex);S.environment=envRT.texture;pm.dispose()}
+ else S.environment=envTex;
+}catch(e){}
+
+// ---------------- procedural textures (v5/v6): drawn on canvas, no external images ----------------
+const MAX_ANISO=Math.min(8,(R.capabilities&&R.capabilities.getMaxAnisotropy)?R.capabilities.getMaxAnisotropy():1);
+function procTex(w,h,draw,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);
+ t.anisotropy=MAX_ANISO;if(THREE.sRGBEncoding!==undefined)t.encoding=THREE.sRGBEncoding;return t}
+const texClone=(t,rx,ry)=>{const c=t.clone();c.needsUpdate=true;c.repeat.set(rx,ry);c.anisotropy=MAX_ANISO;return c};
+// hull plating: near-white so material colour still tints it; panel seams, rivets, weld lines, faint streaks
+const hullTex=procTex(512,256,(g,w,h)=>{g.fillStyle='#e9edf2';g.fillRect(0,0,w,h);
+ for(let i=0;i<900;i++){g.fillStyle='rgba(120,130,145,'+(Math.random()*.06)+')';g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*22,1+Math.random()*3)}
+ const cols=6,rows=3;
+ for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const x=i*w/cols,y=j*h/rows,pw=w/cols,ph=h/rows;
+  g.fillStyle='rgba('+(205+Math.random()*30|0)+','+(212+Math.random()*26|0)+','+(222+Math.random()*22|0)+',.55)';g.fillRect(x+2,y+2,pw-4,ph-4);
+  g.strokeStyle='rgba(70,80,96,.75)';g.lineWidth=2;g.strokeRect(x+1,y+1,pw-2,ph-2);
+  g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1;g.strokeRect(x+4,y+4,pw-8,ph-8);
+  g.fillStyle='rgba(60,70,86,.85)';
+  for(let k=0;k<6;k++){const rx=x+8+k*(pw-16)/5;g.beginPath();g.arc(rx,y+7,2.1,0,7);g.fill();g.beginPath();g.arc(rx,y+ph-7,2.1,0,7);g.fill()}
+  for(let k=0;k<4;k++){const ry=y+8+k*(ph-16)/3;g.beginPath();g.arc(x+7,ry,2.1,0,7);g.fill();g.beginPath();g.arc(x+pw-7,ry,2.1,0,7);g.fill()}}
+ g.fillStyle='rgba(190,120,60,.5)';g.fillRect(0,h*.46,w,5);g.fillStyle='rgba(70,90,120,.45)';g.fillRect(0,h*.52,w,3);
+ // v6: heat-tint bands + frost patches (Starship-like stainless weathering)
+ for(let i=0;i<7;i++){const x=Math.random()*w;const hg=g.createLinearGradient(x,0,x+26+Math.random()*40,0);
+  hg.addColorStop(0,'rgba(150,90,160,0)');hg.addColorStop(.5,'rgba(170,105,70,.20)');hg.addColorStop(1,'rgba(90,110,170,0)');
+  g.fillStyle=hg;g.fillRect(x,0,66,h)}
+ for(let i=0;i<46;i++){const x=Math.random()*w,y=Math.random()*h,r=8+Math.random()*34;
+  const fg=g.createRadialGradient(x,y,0,x,y,r);fg.addColorStop(0,'rgba(255,255,255,.5)');fg.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=fg;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+ // brushed-metal streaks
+ for(let i=0;i<500;i++){g.fillStyle='rgba(255,255,255,'+(Math.random()*.09)+')';g.fillRect(Math.random()*w,Math.random()*h,14+Math.random()*46,1)}},4,2);
+// tank insulation: banded foil wraps with taped seams
+const tankTex=procTex(512,256,(g,w,h)=>{g.fillStyle='#e6e2d8';g.fillRect(0,0,w,h);
+ for(let j=0;j<8;j++){const y=j*h/8;g.fillStyle='rgba('+(198+Math.random()*36|0)+','+(192+Math.random()*30|0)+','+(172+Math.random()*30|0)+',.6)';g.fillRect(0,y,w,h/8-2);
+  g.fillStyle='rgba(90,84,70,.8)';g.fillRect(0,y+h/8-3,w,3);g.fillStyle='rgba(255,255,255,.55)';g.fillRect(0,y,w,2)}
+ for(let i=0;i<10;i++){const x=i*w/10;g.fillStyle='rgba(105,98,84,.55)';g.fillRect(x,0,3,h)}
+ for(let i=0;i<500;i++){g.fillStyle='rgba(140,132,112,'+(Math.random()*.12)+')';g.fillRect(Math.random()*w,Math.random()*h,3+Math.random()*16,1+Math.random()*2)}
+ for(let i=0;i<60;i++){const x=Math.random()*w,y=Math.random()*h,r=10+Math.random()*42;   // cryo frost bloom
+  const fg=g.createRadialGradient(x,y,0,x,y,r);fg.addColorStop(0,'rgba(255,255,255,.62)');fg.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=fg;g.beginPath();g.arc(x,y,r,0,7);g.fill()}},3,2);
+// deck flooring: plates, anti-slip dots, painted guide lines
+const deckTex=procTex(512,512,(g,w,h)=>{g.fillStyle='#d8d8dc';g.fillRect(0,0,w,h);
+ const n=4;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=i*w/n,y=j*h/n;
+  g.fillStyle='rgba('+(185+Math.random()*36|0)+','+(188+Math.random()*34|0)+','+(196+Math.random()*32|0)+',.6)';g.fillRect(x+2,y+2,w/n-4,h/n-4);
+  g.strokeStyle='rgba(60,64,74,.8)';g.lineWidth=2;g.strokeRect(x+1,y+1,w/n-2,h/n-2);
+  g.fillStyle='rgba(70,74,84,.5)';
+  for(let a=0;a<5;a++)for(let b=0;b<5;b++){g.beginPath();g.arc(x+18+a*(w/n-36)/4,y+18+b*(h/n-36)/4,2.4,0,7);g.fill()}}
+ g.fillStyle='rgba(216,168,70,.75)';g.fillRect(0,h/2-5,w,10);g.fillStyle='rgba(90,140,190,.6)';g.fillRect(0,h/2+12,w,5)},2,2);
+// interior wall panels: soft panels with seams and a handrail-height stripe
+const wallTex=procTex(512,256,(g,w,h)=>{g.fillStyle='#f0eee8';g.fillRect(0,0,w,h);
+ for(let i=0;i<5;i++){const x=i*w/5;g.fillStyle='rgba('+(222+Math.random()*24|0)+','+(220+Math.random()*22|0)+','+(208+Math.random()*24|0)+',.65)';g.fillRect(x+2,2,w/5-4,h-4);
+  g.strokeStyle='rgba(120,118,108,.7)';g.lineWidth=2;g.strokeRect(x+1,1,w/5-2,h-2)}
+ g.fillStyle='rgba(110,150,180,.55)';g.fillRect(0,h*.62,w,14);g.fillStyle='rgba(70,90,110,.7)';g.fillRect(0,h*.62,w,3);
+ for(let i=0;i<260;i++){g.fillStyle='rgba(150,146,134,'+(Math.random()*.1)+')';g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*10,1+Math.random()*2)}},2,1);
+// solar cells: dark blue cells, bus lines, cell gaps
+const solarTex=procTex(512,512,(g,w,h)=>{g.fillStyle='#16264f';g.fillRect(0,0,w,h);
+ const n=8;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=i*w/n,y=j*h/n;
+  const gr=g.createLinearGradient(x,y,x+w/n,y+h/n);gr.addColorStop(0,'#2a4d96');gr.addColorStop(.55,'#1c3570');gr.addColorStop(1,'#33589f');
+  g.fillStyle=gr;g.fillRect(x+3,y+3,w/n-6,h/n-6);
+  g.strokeStyle='rgba(170,200,255,.55)';g.lineWidth=1;
+  for(let k=1;k<5;k++){g.beginPath();g.moveTo(x+3+k*(w/n-6)/5,y+4);g.lineTo(x+3+k*(w/n-6)/5,y+h/n-4);g.stroke()}
+  g.strokeStyle='rgba(220,232,255,.8)';g.lineWidth=2;g.beginPath();g.moveTo(x+4,y+h/n/2);g.lineTo(x+w/n-4,y+h/n/2);g.stroke()}},1,1);
+// reflective foil (shade disc): crinkled facets
+const foilTex=procTex(512,512,(g,w,h)=>{g.fillStyle='#dfe3ea';g.fillRect(0,0,w,h);
+ for(let i=0;i<260;i++){const x=Math.random()*w,y=Math.random()*h,r=18+Math.random()*60;
+  g.fillStyle='rgba('+(165+Math.random()*90|0)+','+(172+Math.random()*84|0)+','+(188+Math.random()*66|0)+',.5)';
+  g.beginPath();g.moveTo(x,y);g.lineTo(x+r,y+r*.4);g.lineTo(x+r*.3,y+r);g.closePath();g.fill();
+  g.strokeStyle='rgba(110,120,138,.4)';g.lineWidth=1;g.stroke()}},3,3);
+// Earth and Moon backdrops (procedural; scenery, not ephemeris)
+const earthTex=procTex(512,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#7fb2e8');gr.addColorStop(.5,'#2f6fc4');gr.addColorStop(1,'#7fb2e8');
+ g.fillStyle=gr;g.fillRect(0,0,w,h);
+ for(let i=0;i<26;i++){const x=Math.random()*w,y=h*.18+Math.random()*h*.64;
+  g.fillStyle=Math.random()<.5?'rgba(74,140,84,.92)':'rgba(168,146,96,.92)';
+  for(let k=0;k<9;k++){g.beginPath();g.ellipse(x+(Math.random()-.5)*74,y+(Math.random()-.5)*34,10+Math.random()*30,6+Math.random()*16,Math.random()*3,0,7);g.fill()}}
+ g.fillStyle='rgba(255,255,255,.92)';g.fillRect(0,0,w,14);g.fillRect(0,h-16,w,16);
+ for(let i=0;i<70;i++){g.fillStyle='rgba(255,255,255,'+(.18+Math.random()*.4)+')';
+  g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,18+Math.random()*52,4+Math.random()*9,(Math.random()-.5)*.5,0,7);g.fill()}},1,1);
+const moonTex=procTex(512,256,(g,w,h)=>{g.fillStyle='#b8b4ac';g.fillRect(0,0,w,h);
+ for(let i=0;i<22;i++){g.fillStyle='rgba(105,102,96,'+(.25+Math.random()*.35)+')';
+  g.beginPath();g.ellipse(Math.random()*w,h*.15+Math.random()*h*.7,20+Math.random()*58,12+Math.random()*30,Math.random()*3,0,7);g.fill()}
+ for(let i=0;i<420;i++){const x=Math.random()*w,y=Math.random()*h,r=1.5+Math.random()*9;
+  g.fillStyle='rgba(88,86,80,.55)';g.beginPath();g.arc(x,y,r,0,7);g.fill();
+  g.strokeStyle='rgba(232,228,218,.65)';g.lineWidth=1;g.beginPath();g.arc(x,y,r,Math.PI*1.05,Math.PI*1.75);g.stroke()}
+ for(let i=0;i<1600;i++){g.fillStyle='rgba('+(90+Math.random()*120|0)+','+(88+Math.random()*116|0)+','+(82+Math.random()*108|0)+',.35)';
+  g.fillRect(Math.random()*w,Math.random()*h,2,2)}},1,1);
+
+// v6: linear (non-sRGB) roughness/bump maps + decals + interior screens
+function rawTex(w,h,draw,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=MAX_ANISO;return t}
+const hullRough=rawTex(512,256,(g,w,h)=>{g.fillStyle='#8c8c8c';g.fillRect(0,0,w,h);   // ~0.55 base
+ for(let i=0;i<1400;i++){const v=95+Math.random()*95|0;g.fillStyle='rgb('+v+','+v+','+v+')';g.fillRect(Math.random()*w,Math.random()*h,8+Math.random()*40,1)}
+ const cols=6,rows=3;for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const x=i*w/cols,y=j*h/rows;
+  g.strokeStyle='#c8c8c8';g.lineWidth=3;g.strokeRect(x+1,y+1,w/cols-2,h/rows-2);      // seams rougher
+  g.fillStyle='rgba(70,70,70,.8)';for(let k=0;k<6;k++){const rx=x+8+k*(w/cols-16)/5;
+   g.beginPath();g.arc(rx,y+7,2.4,0,7);g.fill();g.beginPath();g.arc(rx,y+h/rows-7,2.4,0,7);g.fill()}}
+ for(let i=0;i<40;i++){const x=Math.random()*w,y=Math.random()*h,r=10+Math.random()*36; // frost = rough
+  const fg=g.createRadialGradient(x,y,0,x,y,r);fg.addColorStop(0,'rgba(235,235,235,.9)');fg.addColorStop(1,'rgba(235,235,235,0)');
+  g.fillStyle=fg;g.beginPath();g.arc(x,y,r,0,7);g.fill()}},4,2);
+const foilBump=rawTex(512,512,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);
+ for(let i=0;i<420;i++){const x=Math.random()*w,y=Math.random()*h,r=14+Math.random()*64,v=40+Math.random()*175|0;
+  g.fillStyle='rgb('+v+','+v+','+v+')';g.beginPath();g.moveTo(x,y);g.lineTo(x+r,y+r*.4);g.lineTo(x+r*.3,y+r);g.closePath();g.fill()}},3,3);
+const deckRough=rawTex(256,256,(g,w,h)=>{g.fillStyle='#a8a8a8';g.fillRect(0,0,w,h);
+ for(let i=0;i<900;i++){const v=110+Math.random()*110|0;g.fillStyle='rgb('+v+','+v+','+v+')';g.fillRect(Math.random()*w,Math.random()*h,3,3)}},2,2);
+function decalTex(lines,accent){return procTex(512,256,(g,w,h)=>{g.clearRect(0,0,w,h);
+ g.fillStyle=accent||'#e8b23a';g.fillRect(24,26,10,h-52);
+ g.fillStyle='rgba(240,244,250,.95)';g.font='bold 74px system-ui,sans-serif';g.fillText(lines[0],54,108);
+ g.font='600 40px system-ui,sans-serif';g.fillStyle='rgba(200,212,230,.9)';
+ if(lines[1])g.fillText(lines[1],56,168);
+ for(let i=0;i<8;i++){g.fillStyle=i%2?'rgba(20,22,28,.9)':'rgba(232,178,58,.95)';
+  g.save();g.translate(54+i*34,h-44);g.transform(1,0,-.5,1,0,0);g.fillRect(0,0,17,26);g.restore()}},1,1)}
+const screenTex=procTex(512,320,(g,w,h)=>{g.fillStyle='#0a1420';g.fillRect(0,0,w,h);
+ g.strokeStyle='rgba(90,180,255,.8)';g.lineWidth=3;g.strokeRect(8,8,w-16,h-16);
+ g.fillStyle='#9fd0ff';g.font='bold 34px system-ui,sans-serif';g.fillText('LCB · STATION',28,52);
+ g.font='24px system-ui,sans-serif';g.fillStyle='#c9e4ff';
+ ['SPIN 1.92 RPM','ARM TIP 1.00 g','PODS NOMINAL','AIR 101 kPa'].forEach((t,i)=>g.fillText(t,28,104+i*40));
+ g.strokeStyle='rgba(90,220,160,.9)';g.lineWidth=3;g.beginPath();
+ for(let x=0;x<w-56;x+=8){const y=h-52-Math.abs(Math.sin(x*.045))*44;x===0?g.moveTo(28+x,y):g.lineTo(28+x,y)}g.stroke();
+ for(let i=0;i<5;i++){g.fillStyle='rgba(90,180,255,'+(.35+i*.13)+')';g.fillRect(w-150,84+i*34,90-i*11,16)}},1,1);
+
+// ---------------- materials and helpers ----------------
+const allMats=[],shells=[],liqMats=[],picks=[],lods=[];
+const track=m=>{if(m&&m.isMeshStandardMaterial&&m.envMapIntensity===1)m.envMapIntensity=.7;allMats.push(m);return m};
+const shellMat=(col,op,tex)=>{const tank=tex===tankTex;
+ const m=track(new THREE.MeshStandardMaterial({color:col||0xc7cedb,map:tex||hullTex,
+  roughnessMap:tank?foilBump:hullRough,bumpMap:tank?foilBump:hullRough,bumpScale:tank?.6:.25,
+  metalness:tank?.72:.88,roughness:tank?.62:.58,envMapIntensity:.85,
+  transparent:true,opacity:op||.55,side:THREE.DoubleSide,depthWrite:false}));
+ m.userData.bo=m.opacity;shells.push(m);return m};
+const solid=(c,o)=>track(new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:.62,roughness:.42,envMapIntensity:.8},o||{})));
+const flatM=(c,o)=>track(new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:.05,roughness:.82,envMapIntensity:.35},o||{})));
+const basic=(c,o)=>track(new THREE.MeshBasicMaterial(Object.assign({color:c},o||{})));
+const reg=(o,n,s)=>{o.userData.n=n;o.userData.s=s;picks.push(o);return o};
+const mesh=(g,m,x,y,z,par)=>{const o=new THREE.Mesh(g,m);o.position.set(x||0,y||0,z||0);if(par)par.add(o);return o};
+const box=(w,h,d,m,x,y,z,par)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,par);
+const sph=(r,m,x,y,z,par,sx,sy,sz)=>{const o=mesh(new THREE.SphereGeometry(r,18,12),m,x,y,z,par);o.scale.set(sx||1,sy||1,sz||1);return o};
+const cylM=(rt,rb,h,m,x,y,z,par,seg)=>mesh(new THREE.CylinderGeometry(rt,rb,h,seg||14),m,x,y,z,par);
+function zcyl(par,r,len,x,y,z,mat,closed){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,48,1,!closed),mat);m.rotation.x=Math.PI/2;m.position.set(x,y,z);par.add(m);return m}
+function label(par,text,pos,col,sz){const c=document.createElement('canvas');c.width=1024;c.height=192;const x=c.getContext('2d');x.font='600 84px system-ui,sans-serif';x.fillStyle='rgba(7,11,24,.72)';x.fillRect(0,0,1024,192);x.fillStyle=col||'#e8ecf5';x.textBaseline='middle';x.fillText(text,32,100);
+ const lt=new THREE.CanvasTexture(c);lt.anisotropy=MAX_ANISO;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:lt,depthTest:false}));s.position.copy(pos);s.scale.set((sz||8)*5.33,sz||8,1);par.add(s);return s}
+const D=new THREE.Object3D();
+function inst(geo,mat,list,colors,par){const im=new THREE.InstancedMesh(geo,mat,list.length);
+ list.forEach((m,i)=>{D.position.set(m[0],m[1],m[2]);D.rotation.set(m[3]||0,m[4]||0,m[5]||0);D.scale.set(m[6]==null?1:m[6],m[7]==null?1:m[7],m[8]==null?1:m[8]);D.updateMatrix();im.setMatrixAt(i,D.matrix);if(colors)im.setColorAt(i,colors[i%colors.length])});
+ im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.frustumCulled=false;par.add(im);return im}
+// detail groups switch on by distance, measured in station metres
+function lod(par,dist,a,b,c){const g=new THREE.Group();g.visible=false;par.add(g);lods.push({g,dist,on:false,par,p:V(a||0,b||0,c||0)});return g}
+
+// ---------------- station ----------------
+const WZ=0,AZ=33.5,ARM0=5,HL=58,NH=4,TIP=ARM0+HL*NH,TZ=76,DW=6;
+const W2=0.04043,gAt=r=>W2*r/9.81,WRAD=1.92*2*Math.PI/60;
+const ringMat=solid(0x565e6e,{metalness:.85,roughness:.5,envMapIntensity:.55}); // v6: darker joints read as AO crevices
+// tank farm: core plus six hulls, see-through liquids
+const liquids=[];
+const liqCh=track(new THREE.MeshStandardMaterial({color:0x3ddc84,transparent:true,opacity:.55,depthWrite:false,roughness:.08,metalness:.05,envMapIntensity:1.1}));
+const liqOx=track(new THREE.MeshStandardMaterial({color:0x2f6bff,transparent:true,opacity:.55,depthWrite:false,roughness:.08,metalness:.05,envMapIntensity:1.1}));
+liqMats.push(liqCh,liqOx);
+reg(zcyl(rotor,4.5,58,0,0,TZ,shellMat(null,null,tankTex)),'Central fuel core','58 m (190 ft) hull, 9 m (30 ft) across. Cryocoolers, crew corridor, storm shelter.');
+for(let i=0;i<6;i++){const a=i*Math.PI/3,x=10.5*Math.cos(a),y=10.5*Math.sin(a);
+ reg(zcyl(rotor,4.5,58,x,y,TZ,shellMat(null,null,tankTex)),'Tank hull '+(i+1),'58 m (190 ft) V4 hull, nose off, 9 m (30 ft) across, about 3,264 m³ (115,000 ft³) of tank. Methane forward (green), oxygen aft (blue). Filled and drained in opposed pairs.');
+ const ch=zcyl(rotor,4.2,22,x,y,TZ+13,liqCh,true),ox=zcyl(rotor,4.2,30,x,y,TZ-13,liqOx,true);liquids.push([ch,22,TZ+2],[ox,30,TZ-28]);}
+const shade=new THREE.Mesh(new THREE.CircleGeometry(15,64),track(new THREE.MeshStandardMaterial({color:0xd9dde6,map:foilTex,bumpMap:foilBump,bumpScale:.8,metalness:.92,roughness:.34,envMapIntensity:1.1,side:THREE.DoubleSide})));shade.position.z=110;rotor.add(shade);
+reg(shade,'Plume and tank shade','30 m (98 ft) across, reflective foil, no solar cells.');
+reg(zcyl(rotor,4.5,12,0,0,118,shellMat(null,null,tankTex)),'Forward docking B','Tankers berth on the axis; one forward fuel port.');
+// wheel: spine plus 18 paddles
+reg(zcyl(rotor,4.5,58,0,0,WZ,shellMat()),'Spine hull','Wheel hub hull, 58 m (190 ft). The arm hub node rings its sunward end.');
+for(let i=0;i<18;i++){const a=i*Math.PI/9,x=40*Math.cos(a),y=40*Math.sin(a);
+ reg(zcyl(rotor,4.5,58,x,y,WZ,shellMat()),'Habitat paddle '+(i+1),'58 m (190 ft) hull at 40 m (131 ft) radius. Two decks: upper floor 40.6 m (133 ft) at 0.17 g, lower 43.0 m (141 ft) at 0.18 g. Lunar acclimation level.');
+ const d=new THREE.Mesh(new THREE.BoxGeometry(7,.3,56),solid(0x5a6788,{map:texClone(deckTex,2,16),roughnessMap:deckRough,roughness:.55,metalness:.25,envMapIntensity:.6}));d.position.set(40.75*Math.cos(a),40.75*Math.sin(a),WZ);d.rotation.z=a+Math.PI/2;rotor.add(d);}
+const donut=new THREE.Mesh(new THREE.RingGeometry(18,48,128,1),track(new THREE.MeshStandardMaterial({color:0x9db8e8,map:texClone(solarTex,18,18),metalness:.55,roughness:.16,envMapIntensity:1.25,side:THREE.DoubleSide,transparent:true,opacity:.94})));donut.position.z=WZ+40.5;rotor.add(donut);
+reg(donut,'Solar donut','18–48 m (59–157 ft), 6,220 m² (67,000 ft²), about 1,866 kW. Moved about 10 m (33 ft) sunward so it shades the arm hull inner parts and the habitats.');
+const tr1=new THREE.Mesh(new THREE.TorusGeometry(40,.6,8,120),ringMat);tr1.position.z=WZ+29.5;rotor.add(tr1);
+const mr=new THREE.Mesh(new THREE.TorusGeometry(40,.9,8,120),ringMat);mr.position.z=WZ-29.5;rotor.add(mr);reg(mr,'Habitat mounting rim','Double-ring stainless tube truss, 18 sockets, sunless end.');
+const rc=new THREE.Mesh(new THREE.TorusGeometry(43,2.1,16,160),shellMat());rc.position.z=WZ-33;rotor.add(rc);
+reg(rc,'Rim corridor','Coil-stock welded steel hoop, 18 emergency doors. The old three spoke tubes are deleted; the arms replace them.');
+// hub node
+const hub=new THREE.Mesh(new THREE.TorusGeometry(7,2.4,24,72),solid(0xc9a24a,{map:hullTex}));hub.position.z=AZ;rotor.add(hub);
+reg(hub,'Arm hub node','Ring around the sunward end of the spine, behind the donut, three 9 m (30 ft) ports at 120°, lined up with paddles 1, 7 and 13. Each arm pulls about 5.9 MN (1.3 million lbf) at margin masses; the three pulls cancel through the ring. May be the pre-built five-port spine node: to confirm in the L1 folder.');
+zcyl(rotor,4.5,16,0,0,AZ,shellMat());
+
+// ---- arms
+const arms=[],cars=[],loops=[],pods=[];
+const cabG=new THREE.BoxGeometry(2.1,.76,.76),cabM=solid(0x4fd1e8),railM=solid(0x9aa6c0);
+const landG=new THREE.CircleGeometry(4.3,24),landM=track(new THREE.MeshStandardMaterial({color:0xf2b33d,transparent:true,opacity:.75,side:THREE.DoubleSide}));
+const armAng=[0,120,240].map(d=>d*Math.PI/180);
+const floorM=track(new THREE.MeshStandardMaterial({color:0x6f7d9e,map:texClone(deckTex,3,3),transparent:true,opacity:.55,side:THREE.DoubleSide}));
+const floorG=new THREE.CircleGeometry(4.3,20);
+const CW=new THREE.Color(0xffe2a0),CD=new THREE.Color(0x1a2233),CY=new THREE.Color(0xffd27a);
+const winG=new THREE.BoxGeometry(.9,.55,.1),winM=basic(0xffffff);
+const ribG=new THREE.TorusGeometry(4.55,.14,8,36),ribM=solid(0x626b7c,{metalness:.85,roughness:.48,envMapIntensity:.55});
+const wallG=new THREE.BoxGeometry(2.6,.12,5),wallM=flatM(0xdfe5ef,{map:wallTex});
+const wallC=[new THREE.Color(0xdfe5ef),new THREE.Color(0xc9d3e6),new THREE.Color(0xe9dfd0),new THREE.Color(0xb9c8c0)];
+// outside transit-pod speed: slow near the hub, faster toward the 1 g module
+const vmax=x=>1.4+4.6*Math.pow(Math.max(0,x-8)/225,1.1);
+function legTable(a,b){const acc=.6,dt=.1,xs=[a];let x=a,t=0;while(x<b-1e-3&&t<600){const v=Math.min(vmax(x),Math.sqrt(2*acc*(x-a)+.0225),Math.sqrt(2*acc*(b-x)+.02));x=Math.min(b,x+v*dt);xs.push(x);t+=dt}return xs}
+const samp=(xs,i)=>{const L=xs.length-1;i=clamp(i,0,L);const k=Math.floor(i),f=i-k;return k>=L?xs[L]:xs[k]+(xs[k+1]-xs[k])*f};
+const LEG={inner:legTable(8,40),outer:legTable(46,233)};
+function podX(p,t){const L=p.xs.length-1,leg=L*.1,C=2*(leg+DW);let u=((t%C)+C)%C;
+ if(u<DW)return p.a;u-=DW;if(u<leg)return samp(p.xs,u/.1);u-=leg;if(u<DW)return p.b;u-=DW;return samp(p.xs,L-u/.1)}
+function podZ(zone,x){return zone==='inner'?3.2*smooth(26,34,x):-3.2*(1-smooth(50,58,x))+3.2*smooth(222,230,x)}
+function seg(par,x0,z0,x1,z1,y,m){const L=Math.hypot(x1-x0,z1-z0),o=box(L,.3,.3,m,(x0+x1)/2,y,(z0+z1)/2,par);o.rotation.y=-Math.atan2(z1-z0,x1-x0);return o}
+function mkPerson(shirt,pants,skin,hair,seated){const g=new THREE.Group(),sm=flatM(shirt),pm=flatM(pants),km=flatM(skin),hm=flatM(hair);
+ const body=box(.4,.58,.22,sm,0,1.12,0,g);const head=sph(.115,km,0,1.56,0,g,1,1.1,1);sph(.12,hm,0,1.6,-.02,g,1,.85,1);
+ const mkLeg=x=>{const p=new THREE.Group();p.position.set(x,.9,0);g.add(p);box(.16,.84,.17,pm,0,-.44,0,p);box(.17,.08,.27,flatM(0x222222),0,-.88,.05,p);return p};
+ const mkArm=x=>{const p=new THREE.Group();p.position.set(x,1.38,0);g.add(p);box(.1,.58,.1,sm,0,-.28,0,p);sph(.055,km,0,-.6,0,p);return p};
+ const o={g,lL:mkLeg(-.1),lR:mkLeg(.1),aL:mkArm(-.26),aR:mkArm(.26),head,seated:!!seated};
+ if(seated){o.lL.rotation.x=o.lR.rotation.x=-1.45;o.g.scale.setScalar(.92)}
+ return o}
+const PEOPLE=[[0x3b6fb0,0x2b2f3a,0xe0b090,0x2a1d14],[0xb04b3b,0x31353f,0xc58b62,0x111111],[0x3f9a6a,0x3a3a44,0xf0c8a8,0x7a5a2a],[0xd9a441,0x2a2e38,0x8d5a3b,0x0b0b0b],[0x7d5bb0,0x30343f,0xe8bf9c,0x9a6a30],[0x4fa6b8,0x2d2d35,0xb7794f,0x1b1b1b]];
+const person=(i,seated)=>{const c=PEOPLE[i%PEOPLE.length];return mkPerson(c[0],c[1],c[2],c[3],seated)};
+
+function mkFrame(par,x,y,z,name,grav,hw,hl){const o=new THREE.Group();o.position.set(x,y,z);o.rotation.z=Math.PI/2;par.add(o);return{o,name,grav,hw,hl,nodes:[],edges:[],vis:{},walkers:[],lowG:grav<.5}}
+function mkGraph(fr,U,W){U=U||[-2.4,0,2.4];W=W||[-24,-18,-12,-6,0,6,12,18,24];
+ U.forEach((u,i)=>W.forEach((w,j)=>fr.nodes.push({u,w,nb:[]})));
+ const id=(i,j)=>i*W.length+j,link=(a,b)=>{fr.nodes[a].nb.push(b);fr.nodes[b].nb.push(a);fr.edges.push([a,b])};
+ for(let i=0;i<U.length;i++)for(let j=0;j<W.length;j++){if(j<W.length-1)link(id(i,j),id(i,j+1));if(i<U.length-1&&j%2===0)link(id(i,j),id(i+1,j))}}
+const frames={};
+
+const levels=[],allDecks=[];
+// a different setting in the 1 g module of each arm
+function envT(k,dd){
+ const col=a=>a.map(c=>new THREE.Color(c)),ws=[-21,-15,-9,-3,3,9,15,21],wc=[-18,-6,6,18];
+ if(k===0){ // garden park
+  const tr=[],cr=[],cc=[];for(let w=-24;w<=24;w+=4.8)[-3.25,3.25].forEach(u=>{tr.push([u,.8,w]);cr.push([u,2.0,w+.2,0,0,0,1,1.1,1]);cc.push(new THREE.Color([0x2f7a3a,0x3f8f4a,0x4a9a3a][Math.floor(rnd()*3)]))});
+  inst(new THREE.CylinderGeometry(.12,.16,1.6,8),flatM(0x6a4a2a),tr,null,dd);inst(new THREE.SphereGeometry(.8,10,8),flatM(0xffffff),cr,cc,dd);
+  const bd=[],bc=[];wc.forEach(w=>[-1.2,1.2].forEach(u=>{bd.push([u,.12,w]);bc.push(new THREE.Color([0xe85a8a,0xf2c53d,0x9a6bd8,0xffffff][Math.floor(rnd()*4)]))}));
+  inst(new THREE.BoxGeometry(.9,.25,1.6),flatM(0xffffff),bd,bc,dd);
+  const bn=[];ws.forEach(w=>bn.push([-3.0,.22,w,0,0,0,.4,.4,1.3]));inst(new THREE.BoxGeometry(1,1,1),flatM(0x8a6a4a),bn,null,dd)}
+ else if(k===1){ // market street
+  const co=[],aw=[],ac=[];for(let w=-21;w<=21;w+=6)[-3.15,3.15].forEach(u=>{co.push([u,.45,w]);aw.push([u,2.0,w]);ac.push(new THREE.Color([0xc0392b,0x2a6fb0,0x3a9a5a,0xe0a030][Math.floor(rnd()*4)]))});
+  inst(new THREE.BoxGeometry(.9,.9,2.2),flatM(0x8a6a4a),co,null,dd);inst(new THREE.BoxGeometry(1.1,.08,2.6),flatM(0xffffff),aw,ac,dd);
+  const tb=[],tl=[];wc.forEach(w=>[-1.2,1.2].forEach(u=>{tb.push([u,.75,w]);tl.push([u,.37,w])}));
+  inst(new THREE.CylinderGeometry(.5,.5,.06,14),flatM(0xdcc8a0),tb,null,dd);inst(new THREE.CylinderGeometry(.05,.05,.75,6),flatM(0x444444),tl,null,dd);
+  const lp=[],lb=[];for(let w=-24;w<=24;w+=12)[-3.4,3.4].forEach(u=>{lp.push([u,1.3,w]);lb.push([u,2.7,w])});
+  inst(new THREE.CylinderGeometry(.04,.04,2.6,6),flatM(0x333333),lp,null,dd);inst(new THREE.SphereGeometry(.14,8,6),basic(0xfff0b0),lb,null,dd)}
+ else{ // lagoon beach
+  const tr=[],cr=[];for(let w=-24;w<=24;w+=8)[-3.25,3.25].forEach(u=>{tr.push([u,1.2,w]);cr.push([u,2.55,w,0,0,0,1.2,.35,1.2])});
+  inst(new THREE.CylinderGeometry(.1,.14,2.4,8),flatM(0x7a5a3a),tr,null,dd);inst(new THREE.SphereGeometry(.9,10,6),flatM(0x2f8f4a),cr,null,dd);
+  box(.7,.05,56,track(new THREE.MeshStandardMaterial({color:0x2f9fd8,transparent:true,opacity:.8,roughness:.1})),-3.3,.03,0,dd);
+  const lg=[],pl=[],pc=[],um=[],uc=[];wc.forEach(w=>[-1.2,1.2].forEach(u=>{lg.push([u,.18,w]);pl.push([u+.3,1.0,w]);um.push([u+.3,2.1,w]);uc.push(new THREE.Color([0xe85a5a,0xf2c53d,0x4a9ad8,0xffffff][Math.floor(rnd()*4)]))}));
+  inst(new THREE.BoxGeometry(.5,.22,1.2),flatM(0xf2f2f2),lg,null,dd);inst(new THREE.CylinderGeometry(.03,.03,2.0,6),flatM(0xdddddd),pl,null,dd);inst(new THREE.ConeGeometry(1.0,.35,12),flatM(0xffffff),um,uc,dd)}
+}
+arms.length=0;
+armAng.forEach((a,k)=>{
+ const g=new THREE.Group();g.rotation.z=a;g.position.z=AZ;rotor.add(g);
+ const A={g,pods:[]};arms.push(A);
+ for(let h=0;h<NH;h++){const r0=ARM0+HL*h,r1=r0+HL;
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(4.5,4.5,HL,48,1,true),shellMat());m.rotation.z=-Math.PI/2;m.position.x=r0+HL/2;g.add(m);
+  reg(m,`Arm ${k+1}, hull ${h+1}`,`58 m (190 ft) hull, ${r0}–${r1} m (${Math.round(r0*3.281)}–${Math.round(r1*3.281)} ft) from the axis: ${gAt(r0).toFixed(2)} g to ${gAt(r1).toFixed(2)} g. About 19 floors at 3 m (10 ft), 64 m² (680 ft²) each. Planning mass 150 t (331,000 lb) fitted, with margin for floors built for full Earth weight.`);
+  if(h===1){const dc=new THREE.Mesh(new THREE.PlaneGeometry(16,8),
+    track(new THREE.MeshStandardMaterial({map:decalTex(['ARM '+(k+1),'LCB · L1 STATION']),transparent:true,metalness:.6,roughness:.45,envMapIntensity:.7,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})));
+   dc.position.set(r0+HL/2,0,4.56);g.add(dc)}
+  const j=new THREE.Mesh(new THREE.TorusGeometry(4.7,.45,8,32),ringMat);j.rotation.y=Math.PI/2;j.position.x=r1;g.add(j);
+  // detail, level 1: ribs and glowing windows on the shade side
+  const d1=lod(g,300,r0+HL/2,0,0),rl=[],wl=[],wc=[];
+  for(let i=0;i<9;i++)rl.push([r0+3+i*6.5,0,0,0,Math.PI/2,0]);
+  inst(ribG,ribM,rl,null,d1);
+  for(let f=ARM0+2+3*Math.round((r0-ARM0)/3);f<r1-1;f+=3){if(f<r0+1)continue;[-1.6,1.6].forEach(y=>{wl.push([f+1.5,y,-4.46]);wc.push(rnd()<.62?CW:rnd()<.5?CY:CD)})}
+  inst(winG,winM,wl,wc,d1);
+  // detail, level 2: corridor partitions on every floor
+  const d2=lod(g,75,r0+HL/2,0,0),pl=[],pc=[];
+  for(let f=ARM0+2+3*Math.round((r0-ARM0)/3);f<r1-1;f+=3){if(f<r0+1)continue;const x=f+1.5;pl.push([x,1.35,0],[x,-1.35,0],[x,0,-1.8,0,0,0,1,36,.024]);pc.push(wallC[Math.floor(rnd()*4)],wallC[Math.floor(rnd()*4)],wallC[Math.floor(rnd()*4)])}
+  inst(wallG,wallM,pl,pc,d2);
+ }
+ for(let r=ARM0+2;r<TIP;r+=3){const f=new THREE.Mesh(floorG,floorM);f.rotation.y=Math.PI/2;f.position.x=r;g.add(f)}
+ // T habitat module
+ const tmM=track(new THREE.MeshStandardMaterial({color:0xf2b33d,map:hullTex,roughnessMap:hullRough,bumpMap:hullRough,bumpScale:.25,transparent:true,opacity:.55,metalness:.8,roughness:.55,envMapIntensity:.85,side:THREE.DoubleSide,depthWrite:false}));tmM.userData.bo=.55;shells.push(tmM);
+ const tm=new THREE.Mesh(new THREE.CylinderGeometry(4.5,4.5,58,48,1,true),tmM);tm.rotation.x=Math.PI/2;tm.position.x=243;g.add(tm);
+ reg(tm,`Arm ${k+1} T habitat module`,`One 58 m (190 ft) hull, planning mass 300 t (661,000 lb) with margin, laid parallel to the spin axis so every point is at the same radius: level floors, two decks at 0.99–1.01 g, about 9,700 ft² (900 m²). Purpose still to be chosen. All three must match for balance.`);
+ {const dc=new THREE.Mesh(new THREE.PlaneGeometry(18,9),
+   track(new THREE.MeshStandardMaterial({map:decalTex(['1.0 g','ARM '+(k+1)+' · '+['GARDEN','MARKET','LAGOON'][k]],'#6dff9a'),transparent:true,metalness:.6,roughness:.45,envMapIntensity:.7,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})));
+  dc.rotation.y=Math.PI/2;dc.position.set(247.6,0,0);g.add(dc)}
+ const tc=new THREE.Mesh(new THREE.CylinderGeometry(3,3,2.5,20),ringMat);tc.rotation.z=-Math.PI/2;tc.position.x=237.8;g.add(tc);
+ [-1,1].forEach(q=>{const df=new THREE.Mesh(new THREE.CircleGeometry(4.2,24),floorM);df.rotation.y=Math.PI/2;df.position.set(243,0,q*29);g.add(df)});
+ const la=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,2,16),solid(0xf2b33d));la.rotation.x=Math.PI/2;la.position.set(40,0,-5);g.add(la);
+ reg(la,`Arm ${k+1} lunar-level airlock`,'At 40 m (131 ft), 0.17 g, the back of the arm meets the sunward end of paddle '+[1,7,13][k]+', and a hatch opens straight into it. It passes through the paddle frozen-water cap, so the cap needs a hatch built in. Flexible collar: the arm stretches about 7 mm (0.3 in) under load.');
+ const sp=new THREE.Mesh(new THREE.PlaneGeometry(TIP-48,8.6),solid(0x9db8e8,{map:texClone(solarTex,26,2),metalness:.55,roughness:.16,envMapIntensity:1.25,side:THREE.DoubleSide}));sp.position.set((48+TIP)/2,0,4.9);g.add(sp);
+ reg(sp,`Arm ${k+1} sun blanket with cells`,'About 2,140 m² (23,000 ft²) facing the sun, roughly 640 kW at 300 W/m². All three arms together nearly match the donut.');
+ // rails, sidings, stop hatches, pods
+ [-1,1].forEach(s=>{
+  const y=s*5;box(TIP-ARM0,.4,.4,ringMat,(ARM0+TIP)/2,y,0,g);
+  const dl=lod(g,320,40,y,0);
+  seg(dl,26,0,34,3.2,y,ringMat);seg(dl,33,3.2,42,3.2,y,ringMat);
+  seg(dl,50,-3.2,58,0,y,ringMat);seg(dl,44,-3.2,50,-3.2,y,ringMat);
+  seg(dl,222,0,230,3.2,y,ringMat);seg(dl,229,3.2,236,3.2,y,ringMat);
+  [[27,0],[35,1],[52,-1]].forEach(([x,q])=>{box(1.2,.5,.5,solid(0xf2b33d),x,y,q*3.2*.5,dl)});
+  [8,40,46,233].forEach(r=>{const p=box(2.9,.3,2.7,solid(0xf2b33d),r,s*4.75,0,g);reg(p,'Express stop hatch',`Outside port at ${r} m (${Math.round(r*3.281)} ft), ${gAt(r).toFixed(2)} g. Programme people-door size, about 8 × 9 ft (2.7 × 2.9 m).`)});
+  ['inner','outer'].forEach((zone,zi)=>{
+   const col=zone==='inner'?0xff8a5c:0xe05656,a0=zone==='inner'?8:46,b0=zone==='inner'?40:233;
+   const car=new THREE.Group();g.add(car);
+   const body=new THREE.Mesh(new THREE.BoxGeometry(2.8,2.2,2.4),track(new THREE.MeshStandardMaterial({color:col,metalness:.3,roughness:.5,transparent:true,opacity:.62,depthWrite:false})));car.add(body);
+   car.add(new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry),new THREE.LineBasicMaterial({color:0xfff1e0})));
+   const p={car,body,zone,s,a:a0,b:b0,xs:LEG[zone],off:(s>0?19:0)+(zone==='inner'?9:0)+k*7,x:a0,v:0};
+   reg(body,zone==='inner'?'Transit pod, inner zone':'Transit pod, outer zone',()=>{const sp2=p.v;return(zone==='inner'?'Normally shuttles hub (8 m, 26 ft) to the lunar stop (40 m, 131 ft). ':'Normally runs the lunar stop (46 m, 151 ft) to the 1 g module (233 m, 764 ft). ')+`Now at ${p.x.toFixed(0)} m (${Math.round(p.x*3.281)} ft), ${gAt(p.x).toFixed(2)} g, moving ${sp2.toFixed(1)} m/s (${(sp2*3.281).toFixed(1)} ft/s). Slow at the hub, faster out toward 1 g (about 6 m/s, 20 ft/s, at the far end). At each stop it slides onto a siding so the other zone's pod can pass. One continuous rail per face, run as two zones; any pod can run end to end for an evacuation. About 2 t (4,400 lb) empty, about 8 seats. The same vehicle is the lifeboat.`});
+   // inside: frame with up toward the axis, seats, people (level 3)
+   const pf=new THREE.Group();pf.position.set(1.4,0,0);pf.rotation.z=Math.PI/2;car.add(pf);
+   const d3=lod(pf,24);
+   for(let i=0;i<4;i++)[-.78,.78].forEach((u,q)=>{const z=-.9+i*.6;box(.46,.1,.5,flatM(0x2e3a52),u,.45,z,d3);box(.06,.5,.5,flatM(0x2e3a52),u+(u>0?.22:-.22),.7,z,d3);
+    if((i+q+k)%3===0){const pp=person(i+q+k,true);pp.g.position.set(u,-.33,z);pp.g.rotation.y=u>0?-Math.PI/2:Math.PI/2;d3.add(pp.g)}});
+   box(.04,.04,2.2,railM,-.2,1.9,0,d3);
+   const d2p=lod(car,60);
+   [-1,1].forEach(q=>{box(2.4,.06,.5,basic(0x203040),0,q*1.11,.55,d2p);box(2.4,.06,.5,basic(0x203040),0,q*1.11,-.55,d2p)});
+   box(.3,.3,2.2,solid(0x333b4d),1.5,0,0,d2p);box(.2,.2,.2,basic(0xfff2c0),-1.42,0,.7,d2p);box(.2,.2,.2,basic(0xff5050),-1.42,0,-.7,d2p);
+   pods.push(p);cars.push(p);A.pods.push(p);
+   if(k===0&&s===1&&zone==='outer'){const fo=new THREE.Group();fo.position.set(1.4,0,0);fo.rotation.z=Math.PI/2;car.add(fo);frames.pod={o:fo,name:'Transit pod (outer, arm 1)',grav:0,hw:.95,hl:1.0,nodes:[],edges:[],vis:{},walkers:[],lowG:false,isPod:true,pod:p,spots:[[-.7,-.7],[.7,.7],[-.7,.7],[.7,-.7]]}}
+  });
+ });
+ // inside paternoster loops, one per hull, landings at the joints
+ for(let h=0;h<NH;h++){const r0=ARM0+HL*h+1.5,len=HL-3,lp={r0,len,cabs:[]};
+  [-.55,.55].forEach(y=>{const rl=box(len,.12,.12,railM,r0+len/2,y,.5,g);reg(rl,`Arm ${k+1} inside loop ${h+1}`,'Paternoster loop inside the hull: open 2.5 × 2.5 ft (0.76 × 0.76 m) cabs, out on one side and back on the other, about 0.4 m/s (1.3 ft/s). About 19 cabs, 6 m (20 ft) apart, so a wait of 15 seconds at most. One loop per hull, so every joint door can close.')});
+  for(let c=0;c<19;c++){const m=new THREE.Mesh(cabG,cabM);g.add(m);lp.cabs.push(m);reg(m,'Loop cab','One person, 2.5 × 2.5 ft (0.76 × 0.76 m), about 7 ft (2.1 m) tall, about 80 kg (176 lb). Step on and off while it moves.')}
+  loops.push(lp);
+  if(h<NH-1){const jr=ARM0+HL*(h+1);[-1.2,1.2].forEach(o=>{const p=new THREE.Mesh(landG,landM);p.rotation.y=Math.PI/2;p.position.x=jr+o;g.add(p);
+   reg(p,`Arm ${k+1} transfer landing ${h+1}`,'Step off one loop, walk about 2 m (7 ft) through the joint door, step on the next. Loop sprockets hang from the joint bulkhead ring. About 32 ft² (3 m²) of landing.')});}
+ }
+ [[40,'Lunar 0.17 g'],[92,'Mars 0.38 g'],[150,'0.62 g'],[200,'0.82 g'],[243,'Earth 1.0 g']].forEach(([r,t])=>{
+  const b=new THREE.Mesh(new THREE.TorusGeometry(4.9,.35,6,32),solid(0x8d6be0));b.rotation.y=Math.PI/2;b.position.x=r;g.add(b);
+  if(k===0)label(g,`${t} · ${r} m (${Math.round(r*3.281)} ft)`,V(r,0,14),'#cdbcff',8)});
+ // decks: paddle deck, three arm rooms and the 1 g module, joined by airlocks held open
+ {
+  const cfg=[{nm:'Garden park',floor:0x3f7a3a,sky:0x9fd0ff},{nm:'Market street',floor:0x6b6560,sky:0xffb36b},{nm:'Lagoon beach',floor:0xe3cf94,sky:0x8fd8ff}][k];
+  const T=mkFrame(g,245.4,0,0,`1 g deck, arm ${k+1} T module: ${cfg.nm}`,1,3.6,26);mkGraph(T);
+  const L=mkFrame(g,40.6,0,-33.5,`Lunar deck, paddle ${[1,7,13][k]}`,.17,3.4,26);mkGraph(L);
+  const rooms=[[91,'Mars-level room'],[151,'0.62 g room'],[199,'0.82 g room']].map(([xf,nm])=>{const fr=mkFrame(g,xf,0,0,`${nm}, arm ${k+1}`,gAt(xf),3,3);mkGraph(fr,[-1.8,0,1.8],[-1.8,0,1.8]);return fr});
+  const LV=[L,...rooms,T],XS=[40,92,150,200,233];levels.push(LV);
+  LV.forEach((fr,i)=>{fr.kind=i===0?'L':i===4?'T':'R';fr.arm=k;fr.idx=i;fr.stopX=XS[i];allDecks.push(fr)});
+  const fl=box(7.2,.2,56,solid(cfg.floor,{map:texClone(deckTex,2,16),roughnessMap:deckRough,roughness:.55,metalness:.25,envMapIntensity:.6}),0,-.1,0,T.o);
+  box(8.4,.12,56,track(new THREE.MeshStandardMaterial({color:cfg.sky,transparent:true,opacity:.38,side:THREE.DoubleSide,depthWrite:false})),0,3.05,0,T.o);
+  reg(fl,`1 g deck, arm ${k+1} T module: ${cfg.nm}`,`Level floor 245.4 m (805 ft) from the axis, 1.01 g. This module is set up as a ${cfg.nm.toLowerCase()}. Paths drawn on the floor are what the walkers follow; each walker picks a nearby path at every junction and prefers the ones it has used least.`);
+  rooms.forEach((fr,i)=>{const f=box(6.6,.2,6.6,solid([0x5a6f8a,0x6a7f6a,0x8a7a5a][i],{map:texClone(deckTex,2,2),roughnessMap:deckRough,roughness:.55,metalness:.25,envMapIntensity:.6}),0,-.1,0,fr.o);reg(f,fr.name,`Floor room at ${[91,151,199][i]} m (${Math.round([91,151,199][i]*3.281)} ft) from the axis, ${gAt([91,151,199][i]).toFixed(2)} g. Walk through the open airlock rings to the next level, or step on the orange pad for the express pod.`);
+   [-1,1].forEach(q=>box(.1,1.1,6.4,flatM(0xcfd6e6,{map:wallTex}),q*3.2,.55,0,fr.o));box(.6,.75,1.2,flatM(0x8a6a4a),-2.5,.375,0,fr.o);box(.4,.9,.4,flatM(0x3f8f4a),2.5,.45,-2.5,fr.o)});
+  // open airlock rings and the orange pod pads
+  const door=(fr,kind,u,w,nm,desc)=>{const col=kind==='pod'?0xffb05a:0x6dff9a;
+   const r=new THREE.Mesh(new THREE.TorusGeometry(.95,.07,8,24),basic(col));r.position.set(u,1.0,w);fr.o.add(r);
+   const p=new THREE.Mesh(new THREE.CircleGeometry(.75,20),basic(col,{transparent:true,opacity:.55}));p.rotation.x=-Math.PI/2;p.position.set(u,.03,w);fr.o.add(p);
+   if(kind!=='pod')box(.12,2.0,.12,flatM(0xcfd6e6),u-1.0,1.0,w,fr.o),box(.12,2.0,.12,flatM(0xcfd6e6),u+1.0,1.0,w,fr.o);
+   reg(r,nm,desc);fr.doors=fr.doors||[];fr.doors.push({kind,u,w})};
+  door(L,'pod',0,25.6,'Lunar airlock, held open','At 40 m (131 ft), 0.17 g. Walk through to the arm and the express pod.');
+  door(L,'out',0,-25.6,'Airlock to the Mars-level room','Open for now. Walk through to the next level out.');
+  rooms.forEach((fr,i)=>{door(fr,'in',0,2.6,'Airlock toward the hub','Open for now. Walk through to the level below.');door(fr,'out',0,-2.6,i===2?'Airlock to the 1 g module':'Airlock to the next level out','Open for now. Walk through to the next level out.');door(fr,'pod',2.55,0,'Express pod pad','Step on to board the express pod at this level.')});
+  door(T,'in',0,25.6,'Airlock to the 0.82 g room','Open for now. Walk through to the level below.');
+  door(T,'pod',0,-25.6,'Lift to the express pod','Step on to board the express pod at the 1 g stop.');
+  [T,L,...rooms].forEach(fr=>{
+   const dd=lod(fr.o,110);
+   fr.edges.forEach(([p,q])=>{const A1=fr.nodes[p],B1=fr.nodes[q],len=Math.hypot(B1.u-A1.u,B1.w-A1.w),hz=Math.abs(B1.u-A1.u)>0;box(hz?len:.5,.02,hz?.5:len,basic(0xcfd8ea),(A1.u+B1.u)/2,.015,(A1.w+B1.w)/2,dd)});
+   {const scr=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.6),
+     track(new THREE.MeshStandardMaterial({map:screenTex,emissive:0xffffff,emissiveMap:screenTex,emissiveIntensity:.85,roughness:.35,metalness:.1})));
+    scr.position.set(fr===T?3.55:3.14,1.7,fr===T?-14:0);scr.rotation.y=-Math.PI/2;dd.add(scr);
+    const strips=[];const nz=fr===T?9:1;
+    for(let j=0;j<nz;j++)strips.push([0,2.92,fr===T?-24+j*6:0]);
+    inst(new THREE.BoxGeometry(fr===T?5.6:5,.05,.22),
+     track(new THREE.MeshStandardMaterial({color:0xfff6e0,emissive:0xffedb8,emissiveIntensity:2.4,roughness:.4})),strips,null,dd)}
+   if(fr===T){envT(k,dd)}
+   else if(fr===L){const bl=[],pl2=[];for(let j=0;j<9;j++){const w=-24+j*6;[-3.3,3.3].forEach((u,q)=>{if((j+q)%2===0)bl.push([u,.22,w+3,0,0,0,.45,.45,1.4]);else pl2.push([u,.3,w+3,0,0,0,1,1,1])})}
+    inst(new THREE.BoxGeometry(1,1,1),flatM(0x7a5a3a),bl,null,dd);inst(new THREE.CylinderGeometry(.35,.28,.6,10),flatM(0x6a4a2a),pl2,null,dd);
+    const fol=[];pl2.forEach(m=>fol.push([m[0],m[1]+.6,m[2],0,0,0,1,1.2,1]));inst(new THREE.SphereGeometry(.5,10,8),flatM(0x3f8f4a),fol,null,dd);
+    const lights=[];for(let j=0;j<9;j++)lights.push([0,2.9,-24+j*6,0,0,0,1,1,1]);inst(new THREE.BoxGeometry(5,.06,.3),basic(0xfff6e0),lights,null,dd)}
+  });
+ }
+});
+// sway stays
+const stayG=new THREE.Group();rotor.add(stayG);const stayM=solid(0xe8d98a),YA=V(0,1,0);
+function cable(p,q,t,b){const a=V(...p),c=V(...q),d=c.clone().sub(a),m=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,d.length(),6),stayM);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(YA,d.normalize());stayG.add(m);reg(m,t,b)}
+const tipP=armAng.map(a=>[243*Math.cos(a),243*Math.sin(a),AZ]);
+tipP.forEach((p,k)=>{const q=tipP[(k+1)%3];
+ cable(p,q,'Tip ring cable','Joins the T modules into a triangle, about 421 m (1,381 ft) each. Stops sideways swaying in the plane of the spin, and makes the arms about 8 times stiffer that way. About 50 mm (2 in) wire rope.');
+ cable(p,[0,0,47],'Fore stay','From the T module back to the fuel core front end on the axis. Stops the arm flapping sunward. Passes sunward of the donut.');
+ const a=armAng[k];cable(p,[43*Math.cos(a),43*Math.sin(a),-33],'Aft stay','From the T module to the rim corridor ring at the wheel sunless side. Stops the arm flapping away from the sun, and clears the paddles.')});
+// aft, non-rotating
+const aZ=-54;
+reg(zcyl(aft,5.5,6,0,0,aZ,solid(0x7d889f)),'Pod turntable','Non-rotating boundary for the transit pods. The arm hub is now on the sunward side, so the aft end is unchanged.');
+reg(zcyl(aft,4.5,20,0,0,aZ-14,shellMat()),'Aft Part B, Dock B','Six small-craft berths, second thruster station. Not yet massed.');
+reg(zcyl(aft,6,14,0,0,aZ-32,shellMat()),'Zero-g node','Despun node, most docking and cargo, aft argon thruster cluster. Not yet massed.');
+label(world,'☀ Sun',V(0,0,140),'#ffd76a',10);
+// Earth and Moon backdrop (scenery for orientation at L1, not an ephemeris; in world so table view scales them away)
+const backdropG=new THREE.Group();world.add(backdropG);{
+ const earth=new THREE.Mesh(new THREE.SphereGeometry(170,56,40),new THREE.MeshStandardMaterial({map:earthTex,bumpMap:earthTex,bumpScale:1.4,roughness:.72,metalness:0,emissive:0x16263f,emissiveIntensity:.32,envMapIntensity:.25}));
+ earth.position.set(950,430,2150);backdropG.add(earth);
+ const atmo=new THREE.Mesh(new THREE.SphereGeometry(178,48,32),new THREE.ShaderMaterial({
+  vertexShader:'varying vec3 vN;varying vec3 vW;void main(){vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.0);vW=mv.xyz;gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'varying vec3 vN;varying vec3 vW;void main(){float f=pow(1.0-abs(dot(normalize(vN),normalize(-vW))),3.0);gl_FragColor=vec4(vec3(0.35,0.6,1.0)*f*1.6,f*.9);}',
+  transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide}));
+ atmo.position.copy(earth.position);backdropG.add(atmo);backdropG.userData.atmo=atmo;
+ reg(earth,'Earth (backdrop)','Scenery for orientation: from Earth–Moon L1 the Earth hangs roughly sunward. Not to scale and not an ephemeris.');
+ label(backdropG,'Earth',V(950,660,2150),'#a9ccff',46);
+ const moon=new THREE.Mesh(new THREE.SphereGeometry(66,48,32),new THREE.MeshStandardMaterial({map:moonTex,bumpMap:moonTex,bumpScale:2.2,roughness:1,metalness:0,emissive:0x1c1a16,emissiveIntensity:.28,envMapIntensity:.15}));
+ moon.position.set(-1150,-320,-2050);backdropG.add(moon);
+ reg(moon,'Moon (backdrop)','Scenery for orientation: the Moon lies roughly opposite the Sun from L1. Not to scale and not an ephemeris.');
+ label(backdropG,'Moon',V(-1150,-215,-2050),'#e8e2d2',30)}
+const setFuel=f=>liquids.forEach(([m,L,z0])=>{const l=Math.max(.01,f);m.scale.y=l;m.position.z=z0+L*l/2});
+
+frames.T=levels[0][4];frames.L=levels[0][0];
+// express rail on each arm and the passenger pod
+armAng.forEach((a,k)=>{const g=arms[k].g;box(TIP-ARM0,.3,.3,ringMat,(ARM0+TIP)/2,7.6,0,g);for(let x=20;x<TIP;x+=30)box(.3,2.8,.3,ringMat,x,6.3,0,g)});
+const trip={arm:0,x:40,ang:0,v:0,go:false,segs:[],i:0,t:0,sel:{arm:0,stop:1}};
+const tripPod=new THREE.Group();rotor.add(tripPod);
+{const body=new THREE.Mesh(new THREE.BoxGeometry(2.8,2.2,2.4),track(new THREE.MeshStandardMaterial({color:0x8fe0b0,metalness:.3,roughness:.5,transparent:true,opacity:.55,depthWrite:false})));tripPod.add(body);
+ tripPod.add(new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry),new THREE.LineBasicMaterial({color:0xeafff2})));
+ reg(body,'Express pod','The spare pod you ride, same vehicle as the transit pods and lifeboats, on its own express rail outside them. Pick an arm and a stop, then Go. It slows near the hub and speeds up toward 1 g.');
+ const pf=new THREE.Group();pf.position.set(1.4,0,0);pf.rotation.z=Math.PI/2;tripPod.add(pf);
+ const d3=lod(pf,24);for(let i=0;i<4;i++)[-.78,.78].forEach(u=>{const z=-.9+i*.6;box(.46,.1,.5,flatM(0x2e3a52),u,.45,z,d3);box(.06,.5,.5,flatM(0x2e3a52),u+(u>0?.22:-.22),.7,z,d3)});
+ frames.trip={o:pf,name:'Express pod',grav:0,hw:.95,hl:1.0,nodes:[],edges:[],vis:{},walkers:[],lowG:false,isPod:true,pod:trip}}
+
+// ---------------- walkers on the path networks ----------------
+function pickNext(w){const fr=w.fr,n=fr.nodes[w.node];let c=n.nb.filter(x=>x!==w.prev);if(!c.length)c=n.nb.slice();
+ let best=1e9,bl=[];c.forEach(x=>{const k=w.node<x?w.node+'-'+x:x+'-'+w.node,v=fr.vis[k]||0;if(v<best){best=v;bl=[x]}else if(v===best)bl.push(x)});
+ const nx=bl[Math.floor(Math.random()*bl.length)],k=w.node<nx?w.node+'-'+nx:nx+'-'+w.node;fr.vis[k]=(fr.vis[k]||0)+1;w.next=nx}
+function mkWalker(fr,i){const pr=person(i+fr.walkers.length*2+(fr.lowG?3:0));fr.o.add(pr.g);
+ const w={fr,pr,node:Math.floor(Math.random()*fr.nodes.length),prev:-1,next:0,u:0,w:0,hd:0,spd:(fr.lowG?.75:.95)+Math.random()*.4,ph:Math.random()*6};
+ const n=fr.nodes[w.node];w.u=n.u;w.w=n.w;pickNext(w);fr.walkers.push(w);return w}
+function updWalker(w,dt){const n=w.fr.nodes[w.next],du=n.u-w.u,dw=n.w-w.w,d=Math.hypot(du,dw),st=w.spd*dt;
+ if(d<=st){w.u=n.u;w.w=n.w;w.prev=w.node;w.node=w.next;pickNext(w)}else{w.u+=du/d*st;w.w+=dw/d*st}
+ w.hd+=angDiff(w.hd,Math.atan2(du,dw))*Math.min(1,dt*6);
+ const low=w.fr.lowG;w.ph+=dt*w.spd*(low?2.1:3.6);const sw=Math.sin(w.ph*2),amp=low?.9:.62,p=w.pr;
+ p.lL.rotation.x=sw*amp;p.lR.rotation.x=-sw*amp;p.aL.rotation.x=-sw*amp*.7;p.aR.rotation.x=sw*amp*.7;
+ p.g.position.set(w.u,low?Math.abs(Math.sin(w.ph))*.38:Math.abs(sw)*.025,w.w);p.g.rotation.y=w.hd}
+const walkers=[];
+allDecks.forEach(fr=>{const n=fr.kind==='R'?1:4;for(let i=0;i<n;i++)walkers.push(mkWalker(fr,i))});
+// a few people already seated in the pod frame would be level-3 detail; the pod frame keeps its own seats
+
+// ---------------- the two Labradors ----------------
+function taperTail(coat){
+ const pts=[V(0,0,0),V(0,.03,-.14),V(0,.08,-.28),V(0,.15,-.4),V(0,.23,-.48)],curve=new THREE.CatmullRomCurve3(pts),N=16,RS=10;
+ const geo=new THREE.TubeGeometry(curve,N,1,RS,false),pos=geo.attributes.position;
+ for(let i=0;i<=N;i++){const c=curve.getPointAt(i/N),s=i/N,r=.052*Math.pow(1-s,.85)+.005; // strictly narrowing to a fine point, no bulb
+  for(let j=0;j<=RS;j++){const k=(i*(RS+1)+j)*3;pos.array[k]=c.x+(pos.array[k]-c.x)*r;pos.array[k+1]=c.y+(pos.array[k+1]-c.y)*r;pos.array[k+2]=c.z+(pos.array[k+2]-c.z)*r}}
+ pos.needsUpdate=true;geo.computeVertexNormals();return new THREE.Mesh(geo,coat)}
+function mkDog(o,id){
+ const g=new THREE.Group(),up=new THREE.Group();g.add(up);
+ const coat=flatM(o.coat),belly=flatM(o.belly),dark=flatM(o.nose,{roughness:.5});
+ const torso=sph(1,coat,0,.52,0,up,.19,.2,.46);
+ sph(1,coat,0,.5,.27,up,.2,.22,.2);sph(1,coat,0,.52,-.28,up,.19,.2,.2);sph(1,belly,0,.4,.02,up,.14,.12,.4);sph(1,coat,0,.64,.4,up,.1,.13,.17);
+ const head=new THREE.Group();head.position.set(0,.72,.5);up.add(head);
+ sph(1,coat,0,0,0,head,.115,.105,.13);sph(1,coat,0,-.03,.13,head,.065,.058,.11);sph(1,dark,0,-.012,.236,head,.03,.024,.022);
+ [-1,1].forEach(q=>{const e=sph(1,coat,q*.108,.02,-.02,head,.022,.085,.06);e.rotation.z=q*.35;sph(1,flatM(0x15100d),q*.056,.035,.095,head,.016,.016,.016)});
+ const tongue=box(.04,.008,.1,flatM(0xe0707a),0,-.066,.14,head);
+ const col=new THREE.Mesh(new THREE.TorusGeometry(.085,.014,6,16),flatM(o.collar));col.rotation.x=Math.PI/2;col.position.set(0,.62,.37);up.add(col);
+ const mkLeg=(x,z)=>{const p=new THREE.Group();p.position.set(x,.47,z);g.add(p);cylM(.05,.04,.24,coat,0,-.12,0,p,10);cylM(.04,.032,.2,coat,0,-.33,0,p,10);sph(1,coat,0,-.435,.02,p,.05,.035,.075);return p};
+ const legs=[mkLeg(-.12,.27),mkLeg(.12,.27),mkLeg(-.12,-.27),o.three?null:mkLeg(.12,-.27)];
+ const tail=new THREE.Group();tail.position.set(0,.6,-.44);up.add(tail);tail.add(taperTail(coat));
+ let drops=null;
+ if(o.drool){drops=[];const dm=track(new THREE.MeshBasicMaterial({color:0xcfe9ff,transparent:true,opacity:.7,depthWrite:false}));for(let i=0;i<3;i++){const d=sph(1,dm,0,0,0,head,.012,.02,.012);drops.push(d)}}
+ g.scale.setScalar(o.scale);
+ reg(torso,o.name,o.desc);
+ return{g,up,head,tail,legs,tongue,drops,o,id,pos:V(0,0,0),hd:0,spd:0,ph:Math.random()*6,mode:'',fr:null}}
+const dogs=[
+ mkDog({name:'Belle',desc:'Blonde Labrador, three legs, a little bigger. Wags, pants and drools. Follows you everywhere: trots on a deck, floats beside you in flight.',coat:0xdcb36a,belly:0xe9cc90,nose:0x3a2a22,scale:1,three:true,drool:true,collar:0xd2344a},0),
+ mkDog({name:'Tinker Bell',desc:'Black Labrador, a little smaller than Belle. Follows you everywhere and wags the whole time.',coat:0x1a1b1f,belly:0x26272c,nose:0x050505,scale:.88,collar:0x2fb7a6},1)];
+dogs.forEach(d=>S.add(d.g));
+let dogsOn=false,walkersOn=true,dogMode='',dogFr=null,tt=0;
+function animDog(d,dt,spd,happy,low,flo){
+ d.ph+=dt*(2+spd*3);const sw=flo?Math.sin(tt*2.4+d.id):Math.sin(d.ph*2.2),amp=flo?.45:Math.min(.75,spd*.4);
+ const L=d.legs;if(L[0])L[0].rotation.x=sw*amp;if(L[1])L[1].rotation.x=-sw*amp;if(L[2])L[2].rotation.x=-sw*amp;if(L[3])L[3].rotation.x=sw*amp;
+ const three=d.o.three?1.8:1,mv=Math.min(1,spd);
+ d.up.position.y=flo?Math.sin(tt*1.3+d.id)*.03:(low?0:Math.abs(Math.sin(d.ph*2.2))*.02*mv*three);
+ d.up.rotation.z=d.o.three?Math.sin(d.ph*2.2)*.05*mv:0;
+ d.tail.rotation.y=Math.sin(tt*(happy?10:7)+d.id*2)*(happy?.7:.35);d.tail.rotation.x=-.12-mv*.12;
+ d.tongue.scale.z=.75+.25*Math.sin(tt*14+d.id);d.tongue.position.y=-.066-.01*Math.sin(tt*14+d.id);
+ d.head.rotation.x=Math.sin(tt*1.7+d.id)*.05;
+ if(d.drops)d.drops.forEach((m,i)=>{const p=(tt*.45+i/3)%1;m.position.set(.012*(i-1),-.1-p*.38,.2);m.scale.set(.012,.012+p*.03,.012);m.material.opacity=.75*(1-p)})}
+const tmpV=V(0,0,0),tmpV2=V(0,0,0),tmpQ=new THREE.Quaternion();
+function updDogs(dt){
+ dogs.forEach(d=>{d.g.visible=dogsOn});if(!dogsOn)return;
+ camera.getWorldPosition(tmpV);const head=tmpV.clone();camera.getWorldDirection(tmpV2);const fwd=tmpV2.clone();
+ let mode,fr=null;
+ if(ride){mode='frame';fr=ride.fr}else if(inVR&&view.kind!=='life'&&!auto){mode='floor'}else mode='float';
+ dogs.forEach((d,i)=>{
+  const side=i?1:-1;
+  if(mode!==d.mode||fr!==d.fr){d.mode=mode;d.fr=fr;if(mode==='frame')fr.o.add(d.g);else S.add(d.g);d.snap=true;d.spd=0}
+  if(mode==='float'){
+   let tp;
+   if(inVR){const h=V(fwd.x,0,fwd.z);if(h.lengthSq()<1e-4)h.set(0,0,-1);h.normalize();const rt=V(-h.z,0,h.x);tp=head.clone().addScaledVector(h,1.15).addScaledVector(rt,side*.95);tp.y-=.7;d.hd=Math.atan2(h.x,h.z);d.tgtY=0}
+   else{camera.updateMatrixWorld(true);const m=camera.matrixWorld.elements;tp=head.clone().addScaledVector(fwd,2.6).addScaledVector(V(m[0],m[1],m[2]),side*1.05).addScaledVector(V(m[4],m[5],m[6]),-.85);d.hd=Math.atan2(fwd.x,fwd.z)}
+   if(d.snap){d.g.position.copy(tp);d.snap=false}else d.g.position.lerp(tp,1-Math.exp(-5*dt));
+   d.g.rotation.set(0,d.hd,0);animDog(d,dt,0,true,false,true);return}
+  // walking modes: plane coordinates (frame: u,w; floor: x,z)
+  let px,pz,h;
+  if(mode==='frame'){fr.o.updateMatrixWorld(true);const l=fr.o.worldToLocal(head.clone());px=l.x;pz=l.z;tmpQ.copy(fr.o.getWorldQuaternion(new THREE.Quaternion())).invert();const f=fwd.clone().applyQuaternion(tmpQ);h=Math.atan2(f.x,f.z)}
+  else{px=head.x;pz=head.z;h=Math.atan2(fwd.x,fwd.z)}
+  const fx=Math.sin(h),fz=Math.cos(h),rx=fz,rz=-fx;
+  const ah=mode==='frame'&&fr.hl<4?.7:1.4,tx=px+fx*ah+rx*side*.8,tz=pz+fz*ah+rz*side*.8;
+  if(d.snap){d.pos.set(tx,0,tz);d.snap=false}
+  let dx=tx-d.pos.x,dz=tz-d.pos.z,dist=Math.hypot(dx,dz);
+  if(dist>14){d.pos.set(tx,0,tz);dx=dz=dist=0}
+  const low=mode==='frame'&&fr.lowG,run=low?2.4:(mode==='frame'&&fr.isPod?1.2:3.4);
+  const ts=dist>.45?Math.min(run,dist*1.7):0;d.spd+=(ts-d.spd)*Math.min(1,dt*6);
+  let th=d.hd;if(d.spd>.2)th=Math.atan2(dx,dz);else th=Math.atan2(px-d.pos.x,pz-d.pos.z);
+  d.hd+=angDiff(d.hd,th)*Math.min(1,dt*8);
+  if(dist>1e-3){d.pos.x+=dx/dist*d.spd*dt;d.pos.z+=dz/dist*d.spd*dt}
+  if(mode==='frame'){d.pos.x=clamp(d.pos.x,-fr.hw,fr.hw);d.pos.z=clamp(d.pos.z,-fr.hl,fr.hl)}
+  let y=0;if(low)y=Math.abs(Math.sin(d.ph*1.1))*.3*Math.min(1,d.spd/1.2);
+  if(mode==='frame')d.g.position.set(d.pos.x,y,d.pos.z);else d.g.position.set(d.pos.x,rig.position.y+y,d.pos.z);
+  d.g.rotation.set(0,d.hd,0);animDog(d,dt,d.spd,dist<4,low,false)})}
+
+// ---------------- state ----------------
+let TLI=0,lookTilt=0,hatchCool=0,inVR=false,headlampOn=false,snapOn=true,snapCool=0,gravText='Gravity: —',gravT=0,cutOn=false,wire=false,hullI=0,liqI=1,fuelI=2,stayOn=true,spinI=0,flyI=1,flyOn=false,ctlOn=true,infoOn=true,ride=null,auto=null,elapsed=0,ldist=0;
+const view={kind:'life',yaw:0};
+const HN=['Glass','Faint','Ghost','Solid'],HK=[1,.45,.18,0],LN=['Dense','Mid','Clear'],LK=[.85,.55,.28],FN=[.2,.5,.8,1],SPN=[1,4,12,0],FS=[8,35,120];
+let selName='LCB L1 station with three gravity arms — v7 (14 Dec 2026)',selSpec='Three 243 m (797 ft) arms, each four Starship hulls end to end, to a T habitat module at 1 g. Spin 1.92 rpm. Tap any part for its figures. The Labradors are off until you turn them on (Menu, Station, Labs). v7 built from Claude\'s v2 model (5 Dec 2026) via v3/v4/v5/v6: big reduce button on every panel plus Hide all panels (or press H); photorealism pass — ACES tone mapping, procedural environment reflections, brushed stainless hulls with decals, richer Earth/Moon/starfield backdrop, Quality toggle in Display — plus procedural textures, three guided paths (Engineer, Living at 1 g, Arrival) under Start here, grouped menu, live gravity readout, headlamp, snap-turn comfort, balance check.',capTxt='';
+const ONE=V(1,1,1),tmpS=V(1,1,1),Mt=new THREE.Matrix4(),Ml=new THREE.Matrix4(),Qy=new THREE.Quaternion();
+function applyHull(){const k=HK[hullI];shells.forEach(m=>{if(hullI===3){m.transparent=false;m.opacity=1;m.depthWrite=true}else{m.transparent=true;m.opacity=Math.min(1,m.userData.bo*k);m.depthWrite=false}m.needsUpdate=true})}
+function applyLiq(){liqMats.forEach(m=>{m.opacity=LK[liqI];m.needsUpdate=true})}
+function applyCut(){shells.forEach(m=>{m.clippingPlanes=cutOn?[clipW]:null;m.needsUpdate=true})}
+function applyWire(){allMats.forEach(m=>{m.wireframe=wire})}
+function pivotReset(){pivot.position.set(0,0,0);pivot.quaternion.identity();pivot.scale.set(1,1,1)}
+const Et=new THREE.Euler();
+function placeWorld(){backdropG.visible=(view.kind==='life');
+ if(view.kind==='life'){world.scale.setScalar(1);world.position.set(0,0,0);world.quaternion.identity();return}
+ const t=view.kind==='table',s=t?.0032:.012,tg=t?V(0,1.05,-1.15):V(0,1.5,-4.4);
+ Et.set(.38,.9+view.yaw,0,'YXZ');world.quaternion.setFromEuler(Et);world.scale.setScalar(s);
+ world.position.copy(tg).sub(V(0,0,40).multiplyScalar(s).applyQuaternion(world.quaternion))}
+
+// ---------------- flat camera ----------------
+const flat={t:V(70,0,20),r:560,th:.9,ph:1.15,go:null};
+function flatApply(){const s=Math.sin(flat.ph);camera.position.set(flat.t.x+flat.r*s*Math.cos(flat.th),flat.t.y+flat.r*Math.cos(flat.ph),flat.t.z+flat.r*s*Math.sin(flat.th));camera.lookAt(flat.t)}
+function flatTo(p,t){const d=p.clone().sub(t),r=d.length(),to={t:t.clone(),r,th:Math.atan2(d.z,d.x),ph:Math.acos(clamp(d.y/r,-1,1))};
+ to.th=flat.th+angDiff(flat.th,to.th);flat.go={from:{t:flat.t.clone(),r:flat.r,th:flat.th,ph:flat.ph},to,u:0}}
+
+// ---------------- views, ride, autopilot ----------------
+const GV={all:[V(390,230,230),V(70,0,20)],hub:[V(45,35,78),V(0,0,33)],tank:[V(48,22,150),V(0,0,76)],tip:[V(300,60,80),V(243,0,33)],fore:[V(64,30,268),V(0,0,104)],wheel:[V(128,74,-150),V(0,0,0)]};
+function stopAuto(){auto=null;seq.run=false;flyOn=false}
+function leaveRide(){if(ride){ride=null;rig.rotation.set(0,0,0);camera.rotation.set(0,0,0)}}
+function setKind(k){leaveRide();stopAuto();view.kind=k;view.yaw=0;pivotReset();rig.position.set(0,0,0);rig.rotation.set(0,0,0);placeWorld();refresh()}
+function goView(k){leaveRide();stopAuto();const[p,t]=GV[k];
+ if(k==='tip'){rotor.rotation.z=0;spinI=3;toast('Spin paused so the 1 g module holds still. Press Spin to restart.')}
+ if(inVR){view.kind='life';pivotReset();placeWorld();rig.rotation.set(0,0,0);const d=t.clone().sub(p);rig.position.set(p.x,p.y-1.6,p.z);rig.rotation.y=Math.atan2(-d.x,-d.z)}
+ else{view.kind='life';flatTo(p,t)}
+ refresh()}
+function enterFrame(fr,u,w,yaw){stopAuto();view.kind='life';pivotReset();placeWorld();if(cutOn){cutOn=false;applyCut()}if(spinI===1||spinI===2)spinI=0;
+ ride={fr,u,w,yaw:yaw||0,pitch:0};rig.rotation.set(0,0,0);
+ capTxt=fr===frames.trip?'In the express pod. Pick an arm and a stop, then Go. It slows near the hub and speeds up toward 1 g.':`You are in the ${fr.name} (${fr.grav.toFixed(2)} g). Walk into a green airlock ring to change level, or onto an orange pad for the express pod.`;
+ refresh()}
+function rideRig(){const r=ride;r.fr.o.updateMatrixWorld(true);
+ Ml.compose(V(r.u,0,r.w),Qy.setFromAxisAngle(V(0,1,0),r.yaw),ONE);Mt.multiplyMatrices(r.fr.o.matrixWorld,Ml);Mt.decompose(rig.position,rig.quaternion,tmpS);
+ if(!inVR){camera.position.set(0,1.65,0);camera.rotation.set(r.pitch,0,0)}}
+// express pod trips: stops on every arm, hub transfers between arms
+const STOPS=[['Hub',8],['Lunar 0.17 g',40],['Mars 0.38 g',92],['0.62 g',150],['0.82 g',200],['1 g module',233]];
+const legXs=(a,b)=>a<=b?legTable(a,b):legTable(b,a).slice().reverse();
+function placeTrip(){const a=trip.ang,c=Math.cos(a),s=Math.sin(a),y=9.0;tripPod.position.set(trip.x*c-y*s,trip.x*s+y*c,AZ);tripPod.rotation.z=a}
+function boardAt(arm,x){trip.arm=arm;trip.x=x;trip.ang=armAng[arm];trip.go=false;trip.v=0;trip.sel.arm=arm;enterFrame(frames.trip,0,0,0);toast('Aboard the express pod, arm '+(arm+1))}
+function startTrip(){
+ if(!ride||ride.fr!==frames.trip){toast('Board the express pod first (Board pod, or the orange pads)');return}
+ if(trip.go)return;const ta=trip.sel.arm,dx=STOPS[trip.sel.stop][1],segs=[];let x=trip.x;
+ if(ta!==trip.arm){if(Math.abs(x-8)>.5)segs.push({k:'rail',xs:legXs(x,8),arm:trip.arm});segs.push({k:'arc',a0:trip.ang,a1:trip.ang+angDiff(trip.ang,armAng[ta]),arm:ta});x=8}
+ if(Math.abs(x-dx)>.5)segs.push({k:'rail',xs:legXs(x,dx),arm:ta});
+ if(!segs.length){toast('Already at that stop');return}
+ trip.segs=segs;trip.i=0;trip.t=0;trip.go=true;capTxt='Under way to arm '+(ta+1)+', '+STOPS[trip.sel.stop][0]+(ta!==trip.arm?', through the hub.':'.');refresh()}
+function updTrip(dt){if(!trip.go)return;const sg=trip.segs[trip.i];trip.t+=dt;
+ if(sg.k==='rail'){trip.ang=armAng[sg.arm];const L=sg.xs.length-1,dur=L*.1;trip.arm=sg.arm;const i=trip.t/.1;trip.x=samp(sg.xs,i);trip.v=(samp(sg.xs,i+1)-trip.x)/.1;if(trip.t>=dur){trip.x=sg.xs[L];trip.v=0;nextSeg()}}
+ else{const d=6,u=eio(clamp(trip.t/d,0,1));trip.ang=sg.a0+(sg.a1-sg.a0)*u;trip.x=8;trip.v=Math.abs(sg.a1-sg.a0)*12/d*(u>0&&u<1?1:0);if(trip.t>=d){trip.ang=sg.a1;trip.arm=sg.arm;trip.v=0;nextSeg()}}}
+function nextSeg(){trip.i++;trip.t=0;if(trip.i>=trip.segs.length){trip.go=false;trip.arm=trip.sel.arm;const k=trip.x;
+  capTxt=Math.abs(k-8)<1?'At the hub. Pick another arm or stop and press Go.':(Math.abs(k-40)<1||Math.abs(k-92)<1||Math.abs(k-150)<1||Math.abs(k-200)<1||Math.abs(k-233)<1)?'Arrived at arm '+(trip.arm+1)+', '+STOPS[trip.sel.stop][0]+'. Exit pod steps you into that level.':'';refresh()}}
+function exitPod(){if(trip.go){toast('Wait until the pod stops');return}
+ const i=STOPS.findIndex(s=>Math.abs(s[1]-trip.x)<1);if(i<=0){toast('No hatch here. Hatches are at the lunar stop, the three middle levels and the 1 g module.');return}
+ const fr=levels[trip.arm][i-1];hatchCool=2.5;
+ if(fr.kind==='L')enterFrame(fr,0,24,0);else if(fr.kind==='T')enterFrame(fr,0,-23.8,Math.PI);else enterFrame(fr,1.2,.3,0)}
+function walkDoor(fr,d){hatchCool=2.5;if(d.kind==='pod'){boardAt(fr.arm,fr.stopX);return}
+ const to=levels[fr.arm][fr.idx+(d.kind==='out'?1:-1)];if(!to)return;
+ if(d.kind==='out')enterFrame(to,0,to.hl-1.8,0);else enterFrame(to,0,-(to.hl-1.8),Math.PI);toast('Through the airlock into the '+to.name)}
+function doorCheck(dt){hatchCool-=dt;if(!ride||hatchCool>0||!ride.fr.doors)return;for(const d of ride.fr.doors){if(Math.hypot(ride.u-d.u,ride.w-d.w)<.85){walkDoor(ride.fr,d);return}}}
+// guided flights: land at an arm, fly the tanks, fly the wheel
+const rotA=(pts,a)=>{const c=Math.cos(a),s=Math.sin(a);return pts.map(p=>V(p.x*c-p.y*s,p.x*s+p.y*c,p.z))};
+const FAR=[V(190,80,950),V(160,66,560),V(100,42,300)];
+const helix=(loc,r,zEnd,turns,n)=>{const p0=Math.atan2(loc.y,loc.x),o=[loc.clone()];for(let i=1;i<=n;i++){const u=i/n;o.push(V(r*Math.cos(p0+turns*2*Math.PI*u),r*Math.sin(p0+turns*2*Math.PI*u),loc.z+(zEnd-loc.z)*u))}return o};
+function dockTour(k){const a=armAng[k],n=k+1;return{n:'Land at arm '+n,A:[...FAR,V(62,26,190),V(44,18,132),V(34,14,92),V(31,12,62)],T:{a1:44,b0:48,b1:104,c0:116,c1:134,o1:146,end:152},
+ B:loc=>[loc.clone(),...rotA([V(72,12,58),V(112,10,60),V(170,8,64),V(222,6,76),V(243,2,90),V(243,0,70)],a)],C:rotA([V(243,16,104),V(290,40,160),V(340,70,230)],a),
+ caps:[[0,'Arriving from orbit. The whole station turns once every 31 seconds.'],[20,'Closing on the sunward end: the shade disc and the forward docking port.'],[32,'Passing the tank farm. Methane (green) and oxygen (blue) show through the hull shells.'],[44,'Matching the station spin. It now holds still around you.'],[54,'Along arm '+n+', over the sun blanket. Pods run on the rails: slow near the hub, faster toward 1 g.'],[80,'Closing on the 1 g module at 243 m (797 ft).'],[100,'Docked at the end of arm '+n+'. Floors in the module are level.'],[116,'Take-off: back out past the stays.'],[134,'Leaving the station behind.'],[148,'Done. Play the tour again, or pick another.']]}}
+const TOURS=[dockTour(0),dockTour(1),dockTour(2),
+ {n:'Tank farm pass',A:[...FAR,V(50,22,190),V(30,10,150)],T:{a1:36,b0:40,b1:96,c0:96,c1:110,o1:120,end:126},B:loc=>helix(loc,31,46,2,16),C:[V(55,45,60),V(110,110,130),V(190,200,270)],
+  caps:[[0,'Arriving from orbit toward the sunward end.'],[20,'Closing on the shade disc and the forward docking port.'],[40,'Circling the tank farm with the station spin matched. Methane (green) and oxygen (blue) show through the hulls.'],[80,'Down past the aft end of the tanks, near the donut.'],[96,'Pulling away.'],[110,'Leaving the station.'],[122,'Done. Play the tour again, or pick another.']]},
+ {n:'Wheel and paddles',A:[...FAR,V(70,16,160),V(60,6,92)],T:{a1:36,b0:40,b1:100,c0:100,c1:114,o1:124,end:130},B:loc=>helix(loc,58,-62,1.6,18),C:[V(90,40,-110),V(150,90,-200),V(260,160,-380)],
+  caps:[[0,'Arriving from orbit toward the sunward end.'],[20,'Closing on the donut and the arm hub.'],[40,'Spiralling around the wheel: 18 paddles at 40 m (131 ft), the donut, and the three arms heading out.'],[84,'Past the mounting rim and the rim corridor.'],[100,'Pulling away.'],[114,'Leaving the station.'],[126,'Done. Play the tour again, or pick another.']]}];
+const seq={run:false,t:0,sel:0,tour:TOURS[0],loc:null,pA:null,pB:null,pC:null,outStart:null,outDir:null,done:false};
+const eio=x=>x*x*(3-2*x);
+function seqStart(){stopAuto();leaveRide();view.kind='life';pivotReset();placeWorld();rig.rotation.set(0,0,0);spinI=0;seq.tour=TOURS[seq.sel];seq.pA=new THREE.CatmullRomCurve3(seq.tour.A);seq.t=0;seq.loc=null;seq.pB=null;seq.pC=null;seq.outStart=null;seq.done=false;seq.run=true;auto='seq';refresh()}
+function seqEval(t,o){const T=seq.tour.T;
+ if(t<=T.a1){o.copy(seq.pA.getPointAt(1-Math.pow(1-t/T.a1,1.8)));return}
+ if(!seq.loc){seq.loc=rotor.worldToLocal(seq.pA.getPointAt(1));seq.pB=new THREE.CatmullRomCurve3(seq.tour.B(seq.loc));seq.pC=new THREE.CatmullRomCurve3([seq.pB.getPointAt(1),...seq.tour.C])}
+ if(t<T.b0){o.lerpVectors(seq.pA.getPointAt(1),rotor.localToWorld(seq.pB.getPointAt(0)),smooth(T.a1,T.b0,t));return}
+ if(t<T.b1){o.copy(rotor.localToWorld(seq.pB.getPointAt(eio((t-T.b0)/(T.b1-T.b0)))));return}
+ if(t<T.c0){o.copy(rotor.localToWorld(seq.pB.getPointAt(1)));o.y+=Math.sin(t*1.3)*.15;return}
+ if(t<T.c1){o.copy(rotor.localToWorld(seq.pC.getPointAt(eio((t-T.c0)/(T.c1-T.c0)))));return}
+ const pc=rotor.localToWorld(seq.pC.getPointAt(1));
+ if(!seq.outStart){seq.outStart=pc.clone();seq.outDir=pc.clone().sub(V(0,0,40)).normalize().multiplyScalar(.6).add(V(0,0,.8)).normalize()}
+ const u=t-T.c1,inertial=seq.outStart.clone().addScaledVector(seq.outDir,u*(8+u*3));
+ o.lerpVectors(pc,inertial,smooth(T.c1,T.o1,t))}
+const sd=V(0,0,-1),eyeP=V(),eyeQ=V();
+function steer(eye,dir,dt,rate){
+ if(inVR){const ey=camera.position.y>.3?camera.position.y:1.6;rig.position.set(eye.x,eye.y-ey,eye.z);const t=Math.atan2(-dir.x,-dir.z),cur=rig.rotation.y;rig.rotation.y=cur+clamp(angDiff(cur,t),-rate*dt,rate*dt)}
+ else{camera.position.copy(eye);sd.lerp(dir,1-Math.exp(-3*dt));camera.lookAt(eye.clone().add(sd))}}
+let flyTh=0;
+function runAuto(dt){
+ if(auto==='seq'){seq.t+=dt;seqEval(seq.t,eyeP);seqEval(seq.t+.5,eyeQ);const dir=eyeQ.clone().sub(eyeP);if(dir.lengthSq()<1e-6)dir.set(0,0,-1);dir.normalize();steer(eyeP,dir,dt,.5);
+  let c=seq.tour.caps[0][1];seq.tour.caps.forEach(e=>{if(seq.t>=e[0])c=e[1]});if(c!==capTxt){capTxt=c;refresh()}
+  if(seq.t>=seq.tour.T.end){seq.run=false;auto=null;seq.done=true;refresh()}}
+ else if(auto==='fly'){flyTh+=dt*.09;eyeP.set(450*Math.cos(flyTh),150+40*Math.sin(flyTh*.3),40+450*Math.sin(flyTh));const dir=V(0,0,40).sub(eyeP).normalize();steer(eyeP,dir,dt,.6)}}
+function toggleFly(){
+ if(flyOn){flyOn=false;if(auto==='fly')auto=null;refresh();return}
+ leaveRide();seq.run=false;flyOn=true;
+ if(inVR&&view.kind==='life'){auto='fly';const p=camera.getWorldPosition(V());flyTh=Math.atan2(p.z-40,p.x)}
+ else auto=null;
+ refresh()}
+
+// ---------------- guided paths (v5): three place-to-place tours ----------------
+const fadeEl=$('fade');
+const vrFade=new THREE.Mesh(new THREE.PlaneGeometry(3,3),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0,depthTest:false,depthWrite:false}));
+vrFade.position.set(0,0,-.35);vrFade.renderOrder=999;vrFade.visible=false;camera.add(vrFade);
+let fadeAnim=null;
+function fadeTo(fn){fadeAnim={t0:performance.now(),fn,fired:false};vrFade.visible=true}
+function updFade(now){if(!fadeAnim)return;const u=(now-fadeAnim.t0)/560;
+ const op=u<.5?u*2:Math.max(0,2-u*2);
+ if(fadeEl)fadeEl.style.opacity=op.toFixed(3);vrFade.material.opacity=op;
+ if(u>=.5&&!fadeAnim.fired){fadeAnim.fired=true;try{fadeAnim.fn()}catch(e){fail('Path step error: '+e.message)}}
+ if(u>=1){fadeAnim=null;if(fadeEl)fadeEl.style.opacity=0;vrFade.material.opacity=0;vrFade.visible=false}}
+const path={id:null,idx:0};
+const ARM_NAMES=['Garden','Market','Lagoon'];
+function podTo1g(){trip.sel.stop=5;boardAt(trip.sel.arm,8);startTrip()}
+const PATHS={
+ eng:{name:"The Engineer's Path",stops:[
+  {t:'The whole station',cap:'Three arms, 243 m each, turning once every 31 seconds (1.92 rpm). Everything you will visit hangs off this spin: gravity is just radius here.',go:()=>goView('all')},
+  {t:'Tank farm',cap:'Six tank hulls plus a central core on the axis: methane forward (green), oxygen aft (blue), filled and drained in opposed pairs so the station stays balanced.',go:()=>goView('tank')},
+  {t:'Hub and arm root',cap:'The arm hub node rings the spine. Each arm pulls about 5.9 MN at margin masses; the three pulls at 120 degrees cancel through this ring.',go:()=>goView('hub')},
+  {t:'Pod ride out',cap:'Riding the express pod out the arm. Watch the gravity readout climb — the pod slows near the hub and speeds up toward 1 g. Press Next stop whenever you are ready; you do not have to wait for it to arrive.',go:()=>podTo1g()},
+  {t:'Arm structure and balance',cap:'Looking at the 1 g end from outside (spin paused so it holds still). Per arm: 4 hulls at 150 t plus a 300 t T module. All three T modules must match, or the pulls stop cancelling — Menu, Station, Balance check has the arithmetic.',go:()=>{goView('tip');showInfo('Balance check','Per arm (model figures): 4 hulls at 150 t, T module 300 t.\nDerived arm mass: 4 x 150 + 300 = 900 t. Pull about 5.9 MN (hub figure).\nThree equal arms at 120 degrees: the pulls cancel through the hub ring.\nDerived: 1 t extra at 243 m is about 9.8 kN unbalanced; 10 t about 98 kN (1.7% of one pull).')}},
+  {t:'1 g module structure',cap:'Inside the T module: one 58 m hull laid parallel to the spin axis, so every point sits at the same radius and the floors are level — two decks at 0.99–1.01 g. Walk around; Home takes you back.',go:()=>enterFrame(levels[trip.sel.arm][4],0,-18,0)}]},
+ live:{name:'Living at 1 g',stops:[
+  {t:'Arrival at the hub',cap:'You arrive near the axis, close to zero g. Everything a resident needs is outward from here, and gravity grows the further out you live.',go:()=>goView('hub')},
+  {t:'Lunar-gravity deck',cap:'The paddle deck at 0.17 g — lunar acclimation level. New arrivals and anyone re-adapting spend time here first. Walk gently; the readout shows your gravity.',go:()=>enterFrame(levels[trip.sel.arm][0],0,-18,0)},
+  {t:'Mars-level room',cap:'Further out, the Mars-level room at about 0.38 g. The green airlock rings connect the levels; the orange pad calls the express pod.',go:()=>enterFrame(levels[trip.sel.arm][1],0,0,0)},
+  {t:'The middle levels',cap:'0.62 g, then 0.82 g on the next stop — the in-between gravities where work, exercise and rehabilitation can be dosed by choosing a floor.',go:()=>enterFrame(levels[trip.sel.arm][2],0,0,0)},
+  {t:'Nearly Earth weight',cap:'The 0.82 g room. One more step outward and you are at full Earth gravity.',go:()=>enterFrame(levels[trip.sel.arm][3],0,0,0)},
+  {t:'Home at 1 g',cap:'The 1 g deck of this arm — garden, market or lagoon depending on the arm (Menu, Travel, Arm switches). This is daily life at full Earth weight: level floors, walkers on their paths, Home when you are done.',go:()=>enterFrame(levels[trip.sel.arm][4],0,-18,0)}]},
+ arr:{name:'Arrival',stops:[
+  {t:'Approach',cap:'Arriving from orbit on the guided flight: shade disc, tank farm, then matching the station spin along the arm. Let it play, or press Next stop to jump ahead — the path will not strand you.',go:()=>{seq.sel=trip.sel.arm;seqStart()}},
+  {t:'Forward port and shade',cap:'The sunward end: a 30 m reflective shade disc with no solar cells, and the forward docking port where tankers berth on the axis. Earth hangs roughly this way (backdrop).',go:()=>goView('fore')},
+  {t:'Spine and wheel',cap:'The wheel: spine hull, 18 habitat paddles at 40 m radius, the solar donut, and the rim corridor. The three arms head out from here.',go:()=>goView('wheel')},
+  {t:'Hub transfer',cap:'Through the hub, near zero g, you transfer to an arm. Pods leave from here in both zones; any pod can run end to end for an evacuation.',go:()=>goView('hub')},
+  {t:'Pod to 1 g',cap:'Riding the express pod out to the 1 g module. Gravity builds the whole way — watch the readout. Next stop steps you onto the deck.',go:()=>podTo1g()},
+  {t:'Look back',cap:'From the 1 g end, looking back along the arm to the wheel, the tanks and the shade (spin paused so it holds still). The Moon lies roughly opposite the Sun (backdrop). Home, or End path, whenever you like.',go:()=>goView('tip')}]}
+};
+function pathCaption(){const P=PATHS[path.id];if(!P)return;const st=P.stops[path.idx];
+ capTxt=P.name+' — Stop '+(path.idx+1)+' of '+P.stops.length+': '+st.t+'. '+st.cap+'  [Next stop / Back a stop / End path: bottom bar or Menu, Start here]'}
+function runStop(){const P=PATHS[path.id];if(!P)return;const st=P.stops[path.idx];
+ fadeTo(()=>{st.go();pathCaption();refresh()});pathCaption();refresh()}
+function startPath(id){if(!PATHS[id])return;path.id=id;path.idx=0;const w=$('welcome');if(w)w.hidden=true;runStop()}
+function nextStop(){const P=PATHS[path.id];if(!P){toast('Pick a path first: Menu, Start here');return}
+ if(path.idx>=P.stops.length-1){const nm=P.name;path.id=null;path.idx=0;
+  capTxt=nm+' complete. You are free to explore — Menu has views, travel and the other paths; Home resets. The Labradors are in Menu, Station, if you want company.';refresh();return}
+ path.idx++;runStop()}
+function backStop(){const P=PATHS[path.id];if(!P){toast('Pick a path first: Menu, Start here');return}
+ if(path.idx<=0){toast('This is the first stop');return}path.idx--;runStop()}
+function endPath(){if(!path.id){toast('No path running');return}path.id=null;path.idx=0;
+ capTxt='Path ended. Explore freely — Menu, Start here, restarts a path; Home resets.';refresh()}
+
+// ---------------- quality (v6): High on desktop, Balanced in VR by default ----------------
+let qualityHigh=true; // desktop default; VR entry drops to Balanced unless the user chose
+let qualityTouched=false;
+function applyQuality(){
+ const pr=qualityHigh?Math.min(window.devicePixelRatio||1,2):Math.min(window.devicePixelRatio||1,1.35);
+ try{R.setPixelRatio(pr)}catch(e){}
+ try{if(typeof R.xr.setFoveation==='function')R.xr.setFoveation(qualityHigh?.35:.65)}catch(e){}
+ starLayers.forEach((l,i)=>{l.visible=qualityHigh||i<3});       // Balanced: drop Milky Way + glare layers last
+ if(backdropG.userData.atmo)backdropG.userData.atmo.visible=qualityHigh;
+ allMats.forEach(m=>{if(m.map)m.map.anisotropy=qualityHigh?MAX_ANISO:Math.min(4,MAX_ANISO)});
+ if(typeof size==='function')size();
+}
+applyQuality();
+// ---------------- actions ----------------
+const A=[];
+function act(label,fn,on,o){o=o||{};A.push({label:typeof label==='function'?label:()=>label,fn,on:on||(()=>false),vr:o.vr!==false,dom:o.dom!==false})}
+act('Table',()=>setKind('table'),()=>inVR&&view.kind==='table',{dom:false});
+act('Big',()=>setKind('big'),()=>view.kind==='big',{dom:false});
+act(()=>inVR?'Station size':'Whole station',()=>goView('all'));
+act('Hub',()=>goView('hub'));act('Tank farm',()=>goView('tank'));act('Tip',()=>goView('tip'));
+act('Lunar deck',()=>{const fr=levels[trip.sel.arm][0];enterFrame(fr,0,-18,0)},()=>!!ride&&ride.fr.kind==='L');
+act('1 g deck',()=>{const fr=levels[trip.sel.arm][4];enterFrame(fr,0,-18,0)},()=>!!ride&&ride.fr.kind==='T');
+act(()=>'Arm '+(trip.sel.arm+1)+' ('+['Garden','Market','Lagoon'][trip.sel.arm]+')',()=>{trip.sel.arm=(trip.sel.arm+1)%3;refresh()});
+act(()=>'Stop: '+STOPS[trip.sel.stop][0],()=>{trip.sel.stop=(trip.sel.stop+1)%STOPS.length;refresh()});
+act(()=>trip.go?'Pod moving':'Go',()=>startTrip(),()=>trip.go);
+act(()=>ride&&ride.fr===frames.trip?'Exit pod':'Board pod',()=>{if(ride&&ride.fr===frames.trip)exitPod();else boardAt(trip.sel.arm,40)},()=>!!ride&&ride.fr===frames.trip);
+act(()=>'Tour: '+TOURS[seq.sel].n,()=>{seq.sel=(seq.sel+1)%TOURS.length;if(!seq.run){seq.t=0;seq.done=false}refresh()});
+act(()=>seq.run?'Pause tour':'Play tour',()=>{if(seq.run){seq.run=false;auto=null}else if(seq.t>0&&!seq.done&&seq.tour===TOURS[seq.sel]&&seq.t<seq.tour.T.end){seq.run=true;auto='seq'}else seqStart();refresh()},()=>seq.run);
+act('Fly-around',()=>toggleFly(),()=>flyOn);
+act('Cutaway',()=>{cutOn=!cutOn;applyCut();refresh()},()=>cutOn);
+act('Wireframe',()=>{wire=!wire;applyWire();refresh()},()=>wire);
+act(()=>'Hull: '+HN[hullI],()=>{hullI=(hullI+1)%4;applyHull();refresh()},()=>hullI>0);
+act(()=>'Liquid: '+LN[liqI],()=>{liqI=(liqI+1)%3;applyLiq();refresh()});
+act(()=>'Fuel: '+Math.round(FN[fuelI]*100)+'%',()=>{fuelI=(fuelI+1)%4;setFuel(FN[fuelI]);refresh()});
+act('Stays',()=>{stayOn=!stayOn;stayG.visible=stayOn;refresh()},()=>stayOn);
+act(()=>SPN[spinI]?'Spin '+SPN[spinI]+'×':'Spin off',()=>{spinI=(spinI+1)%4;if(ride&&(spinI===1||spinI===2))spinI=3;refresh()},()=>SPN[spinI]!==1);
+act(()=>'Fly speed: '+(['Slow','Mid','Fast'][flyI]),()=>{flyI=(flyI+1)%3;refresh()});
+act(()=>dogsOn?'Labs: on':'Labs: off',()=>{dogsOn=!dogsOn;if(dogsOn)dogs.forEach(d=>d.snap=true);refresh()},()=>dogsOn);
+act('Walkers',()=>{walkersOn=!walkersOn;refresh()},()=>walkersOn);
+act('Call Labs',()=>{dogsOn=true;dogs.forEach(d=>d.snap=true);toast('Belle and Tinker Bell are here');refresh()});
+act(()=>'Look up: '+['0°','35°','65°','85°'][TLI],()=>{TLI=(TLI+1)%4;lookTilt=[0,.61,1.13,1.48][TLI];refresh()},()=>TLI>0,{dom:false});
+act('Headlamp',()=>{headlampOn=!headlampOn;headlamp.visible=headlampOn;refresh()},()=>headlampOn);
+act(()=>'Snap turn: '+(snapOn?'on':'off'),()=>{snapOn=!snapOn;refresh()},()=>snapOn);
+act('Balance check',()=>{showInfo('Balance check',[
+ 'Per arm (model figures): 4 hulls at 150 t, T module 300 t.',
+ 'Derived arm mass: 4 x 150 + 300 = 900 t. Pull about 5.9 MN (hub figure).',
+ 'Three equal arms at 120 degrees: the pulls cancel through the hub ring. All three T modules must match.',
+ 'Derived: 1 t extra at 243 m = 1000 x 0.04043 x 243, about 9.8 kN unbalanced; 10 t about 98 kN (1.7% of one pull).'].join('\n'));
+ capTxt='Balance: equal arms cancel; keep the three T modules matched.';refresh()});
+act("The Engineer's Path",()=>startPath('eng'),()=>path.id==='eng');
+act('Living at 1 g',()=>startPath('live'),()=>path.id==='live');
+act('Arrival Path',()=>startPath('arr'),()=>path.id==='arr');
+act(()=>path.id?('Next stop ('+(path.idx+1)+'/'+PATHS[path.id].stops.length+')'):'Next stop',()=>nextStop(),()=>!!path.id);
+act('Back a stop',()=>backStop());
+act('End path',()=>endPath());
+act('Controls help',()=>{showInfo('Controls',[
+ 'Quest: left stick moves (walk in decks, fly at station size), right stick turns — snap turn is on by default (Menu, Comfort & help). Trigger taps parts and menu buttons. Grip grabs and tilts the table/big model. X shows or hides the menu panel, Y the info panel, A takes a photo, B twice exits VR.',
+ 'Desktop: drag to look or orbit, scroll to zoom, tap parts for figures. Inside a deck: W A S D or arrow keys walk, Q/E turn, drag to look.',
+ 'Phone: drag to look, pinch to zoom, tap parts. Touch and hold inside a deck to walk forward.',
+ 'During a guided tour the sticks pause — stop the tour in Menu, Travel, to take control.'].join('\n'));
+ capTxt='Controls are in the info panel (Y button in VR).';refresh()});
+act(()=>qualityHigh?'Quality: High':'Quality: Balanced',()=>{qualityHigh=!qualityHigh;qualityTouched=true;applyQuality();toast(qualityHigh?'Quality: High — sharper, heavier':'Quality: Balanced — smoother in the headset');refresh()},()=>qualityHigh);
+act('Photo',()=>{photoReq=true});
+act('Hide info',()=>{infoOn=!infoOn;syncPanels()},()=>!infoOn,{dom:false});
+act('Hide controls',()=>{ctlOn=!ctlOn;syncPanels()},()=>!ctlOn,{dom:false});
+act('Home / Reset',()=>{path.id=null;path.idx=0;lookTilt=0;TLI=0;if(inVR)setKind('table');else{leaveRide();stopAuto();view.kind='life';goView('all')}});
+act('Exit VR',()=>exitVR(),null,{dom:false});
+const VRA=A.filter(a=>a.vr);
+// ---- grouped menu (v4, Quality added v6): one group open at a time, flat and VR share the grouping ----
+const GROUPS=[
+ ['Start here','Three guided paths — The Engineer\'s Path, Living at 1 g, and Arrival — each taking you place to place. Next stop / Back a stop / End path move you along; Home is always in the bottom bar.'],
+ ['Views','Where to stand: table model, big model, station size, and the decks.'],
+ ['Travel','Express pods along the arms, guided tours, and fly-around.'],
+ ['Station','The station itself: spin, fuel, stays, people, the Labradors, and the balance check.'],
+ ['Display','How it is drawn: quality, hull shells, cutaway, liquids, headlamp, photo.'],
+ ['Comfort & help','Turning comfort, panels, controls help, and leaving VR.']];
+function groupOf(a){const t=a.label();
+ if(/^(The Engineer's Path|Living at 1 g|Arrival Path|Next stop|Back a stop|End path|Home \/ Reset)/.test(t))return 'Start here';
+ if(/^(Table|Big|Whole station|Station size|Hub|Tank farm|Tip|Lunar deck|1 g deck)$/.test(t))return 'Views';
+ if(/^(Arm |Stop:|Go$|Pod moving|Board pod|Exit pod|Tour:|Play tour|Pause tour|Fly-around|Fly speed)/.test(t))return 'Travel';
+ if(/^(Fuel:|Stays|Spin |Labs|Call Labs|Walkers|Balance check)/.test(t))return 'Station';
+ if(/^(Cutaway|Wireframe|Hull:|Liquid:|Headlamp|Photo|Quality:)/.test(t))return 'Display';
+ return 'Comfort & help'}
+let flatGroup='Start here',menuOpen=false,vrGroup=null;
+function groupActions(name,vr){return A.filter(a=>(vr?a.vr:a.dom)&&groupOf(a)===name)}
+// flat page: compact always-visible bar + grouped menu panel
+const barEl=$('bar'),domBtns=[];
+function barBtn(text,fn,primary){const b=document.createElement('button');b.type='button';b.textContent=text;if(primary)b.className='primary';b.onclick=fn;barEl.appendChild(b);return b}
+const menuBtn=barBtn('Menu',()=>setMenu(!menuOpen),true);
+barBtn('Start here',()=>{setMenu(true,'Start here')});
+barBtn('‹ Back',()=>backStop());
+const nextBtn=barBtn('Next stop ›',()=>nextStop());
+barBtn('Home',()=>{const h=A.find(a=>a.label()==='Home / Reset');if(h)h.fn()});
+barBtn('Hide panels',()=>{document.body.classList.add('nopanels');$('restore').hidden=false});
+$('restore').onclick=()=>{document.body.classList.remove('nopanels');$('restore').hidden=true};
+const chipBtns={},groupBtnWrap=$('groupBtns');
+GROUPS.forEach(([name])=>{const b=document.createElement('button');b.type='button';b.textContent=name;
+ b.onclick=()=>setMenu(true,name);$('groupChips').appendChild(b);chipBtns[name]=b});
+A.forEach(a=>{if(!a.dom)return;const b=document.createElement('button');b.type='button';
+ b.onclick=()=>{a.fn()};b.dataset.group=groupOf(a);groupBtnWrap.appendChild(b);domBtns.push([a,b])});
+function setMenu(open,group){menuOpen=open;if(group)flatGroup=group;
+ $('menu').hidden=!menuOpen;document.body.classList.toggle('menuopen',menuOpen);menuBtn.textContent=menuOpen?'Close menu':'Menu';
+ menuBtn.classList.toggle('on',menuOpen);
+ const g=GROUPS.find(x=>x[0]===flatGroup);
+ $('menuTitle').textContent='Menu — '+flatGroup;$('menuSub').textContent=g?g[1]:'';
+ GROUPS.forEach(([name])=>chipBtns[name].classList.toggle('on',name===flatGroup));
+ domBtns.forEach(([a,b])=>{b.style.display=(groupOf(a)===flatGroup)?'':'none'});
+ refresh()}
+{const w=$('welcome');$('welcomeGo').onclick=()=>{w.hidden=true};
+ $('welcomeEng').onclick=()=>startPath('eng');
+ $('welcomeLive').onclick=()=>startPath('live');
+ $('welcomeArr').onclick=()=>startPath('arr')}
+let ctlDirty=true,infoDirty=true;
+function refresh(){domBtns.forEach(p=>{p[1].textContent=p[0].label();p[1].classList.toggle('on',!!p[0].on())});if(typeof nextBtn!=='undefined')nextBtn.textContent=path.id?('Next stop › '+(path.idx+1)+'/'+PATHS[path.id].stops.length):'Next stop ›';$('cap').textContent=capTxt;$('iname').textContent=selName;$('spec').textContent=selSpec;ctlDirty=true;infoDirty=true}
+let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},3500)}
+const vrMsg={t:'',until:0};function msg(m){vrMsg.t=m;vrMsg.until=performance.now()+4000;infoDirty=true;toast(m)}
+function showInfo(n,s){selName=n;selSpec=typeof s==='function'?s():s;refresh()}
+function size(){const w=innerWidth,h=innerHeight;if(!R.xr.isPresenting)R.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+
+// ---------------- flat pointer: orbit, or look and walk inside a deck ----------------
+const ptrs={};let lastD=0,moved=false,downT=0,dX=0,dY=0,holdWalk=false,holdT=0;
+cv.addEventListener('pointerdown',e=>{flat.go=null;cv.setPointerCapture(e.pointerId);ptrs[e.pointerId]={x:e.clientX,y:e.clientY};moved=false;downT=Date.now();dX=e.clientX;dY=e.clientY;if(ride&&!inVR){clearTimeout(holdT);holdT=setTimeout(()=>{if(!moved)holdWalk=true},320)}});
+cv.addEventListener('pointermove',e=>{const p=ptrs[e.pointerId];if(!p)return;const ids=Object.keys(ptrs);
+ if(ids.length===1){if(Math.abs(e.clientX-dX)+Math.abs(e.clientY-dY)>7){moved=true;holdWalk=false}
+  if(ride&&!inVR){ride.yaw-=(e.clientX-p.x)*.005;ride.pitch=clamp(ride.pitch-(e.clientY-p.y)*.004,-1.3,1.3)}
+  else if(!inVR&&!auto){flyOn=false;flat.th-=(e.clientX-p.x)*.006;flat.ph=clamp(flat.ph-(e.clientY-p.y)*.006,.12,3.02);flatApply()}
+  p.x=e.clientX;p.y=e.clientY}
+ else if(ids.length===2){moved=true;p.x=e.clientX;p.y=e.clientY;const a=ptrs[ids[0]],b=ptrs[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y);if(lastD&&!ride&&!inVR&&!auto){flat.r=clamp(flat.r*(lastD/d),8,2200);flatApply()}lastD=d}});
+function pup(e){delete ptrs[e.pointerId];if(Object.keys(ptrs).length<2)lastD=0;holdWalk=false;clearTimeout(holdT)}
+cv.addEventListener('pointerup',pup);cv.addEventListener('pointercancel',pup);
+cv.addEventListener('wheel',e=>{e.preventDefault();if(!ride&&!inVR&&!auto){flat.r=clamp(flat.r*(1+(e.deltaY>0?.1:-.1)),8,2200);flatApply()}},{passive:false});
+const keys={};addEventListener('keydown',e=>{keys[e.code]=true});
+addEventListener('keyup',e=>{keys[e.code]=false});
+function keyWalk(dt){if(inVR||!ride)return;let f=0,s=0;
+ if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;
+ if(keys.KeyA)s-=1;if(keys.KeyD)s+=1;
+ if(keys.ArrowLeft||keys.KeyQ)ride.yaw+=1.6*dt;
+ if(keys.ArrowRight||keys.KeyE)ride.yaw-=1.6*dt;
+ if(!f&&!s)return;const sp=1.9*dt/Math.max(1,Math.hypot(f,s));f*=sp;s*=sp;
+ ride.u=clamp(ride.u-Math.sin(ride.yaw)*f-Math.cos(ride.yaw)*s,-ride.fr.hw+.25,ride.fr.hw-.25);
+ ride.w=clamp(ride.w-Math.cos(ride.yaw)*f+Math.sin(ride.yaw)*s,-ride.fr.hl,ride.fr.hl);
+ if(ride.fr.isPod){ride.u=clamp(ride.u,-.7,.7);ride.w=clamp(ride.w,-.8,.8)}}
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),tm=new THREE.Matrix4();
+cv.addEventListener('pointerup',e=>{if(moved||Date.now()-downT>320)return;ndc.x=e.clientX/innerWidth*2-1;ndc.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(picks,false)[0];if(h)showInfo(h.object.userData.n,h.object.userData.s)});
+
+// ---------------- photos ----------------
+let photos=[],photoReq=false,rt=null;const pcam=new THREE.PerspectiveCamera(60,16/9,.05,9000);
+function stamp(){const d=new Date(),z=n=>('0'+n).slice(-2);return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())}
+function addPhoto(blob){if(!blob){msg('Photo failed');return}const p={blob,url:URL.createObjectURL(blob),name:'L1-arms-photo-'+stamp()+'.png'};photos.push(p);drawTray();
+ if(inVR)msg('Photo '+photos.length+' kept. Save it after you leave VR.');else{toast('Photo taken');savePhoto(p)}}
+function savePhoto(p){if(!window.claude||!window.claude.use){toast('Saving is not available in this view');return}
+ window.claude.use('downloads').then(d=>{if(!d){toast('Saving is not available in this view');return}return d.save({filename:p.name,data:p.blob}).then(()=>toast('Saved '+p.name))}).catch(e=>toast(e&&e.code==='declined'?'Save cancelled':'Could not save ('+((e&&e.code)||'error')+')'))}
+function drawTray(){const t=$('tray');t.hidden=photos.length===0||inVR;t.textContent='';photos.slice(-6).forEach(p=>{const d=document.createElement('div');d.className='ph';const im=document.createElement('img');im.src=p.url;im.alt='Saved view';const b=document.createElement('button');b.type='button';b.textContent='Save';b.onclick=()=>savePhoto(p);d.appendChild(im);d.appendChild(b);t.appendChild(d)})}
+function doPhoto(){photoReq=false;
+ if(R.xr.isPresenting){const W=1600,H=900;if(!rt)rt=new THREE.WebGLRenderTarget(W,H);const xc=R.xr.getCamera(camera);xc.updateMatrixWorld(true);xc.matrixWorld.decompose(pcam.position,pcam.quaternion,pcam.scale);pcam.updateMatrixWorld(true);
+  R.xr.enabled=false;R.setRenderTarget(rt);R.render(S,pcam);R.setRenderTarget(null);R.xr.enabled=true;
+  const buf=new Uint8Array(W*H*4);R.readRenderTargetPixels(rt,0,0,W,H,buf);const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),im=g.createImageData(W,H);
+  for(let y=0;y<H;y++)im.data.set(buf.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);g.putImageData(im,0,0);c.toBlob(addPhoto,'image/png')}
+ else{R.render(S,camera);cv.toBlob(addPhoto,'image/png')}}
+
+// ---------------- VR panels, controllers, grab ----------------
+const PW=1024,PHH=1000,pcv=document.createElement('canvas');pcv.width=PW;pcv.height=PHH;const ptex=new THREE.CanvasTexture(pcv);ptex.anisotropy=MAX_ANISO;
+const ctlG=new THREE.Group(),ctlPanel=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.1*PHH/PW),new THREE.MeshBasicMaterial({map:ptex,transparent:true}));ctlG.add(ctlPanel);ctlG.position.set(.8,1.3,-.95);ctlG.rotation.y=-.62;ctlG.visible=false;tiltG.add(ctlG);
+const icv=document.createElement('canvas');icv.width=1024;icv.height=640;const itex=new THREE.CanvasTexture(icv);itex.anisotropy=MAX_ANISO;
+const infoG=new THREE.Group(),infoPanel=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.6875),new THREE.MeshBasicMaterial({map:itex,transparent:true}));infoG.add(infoPanel);infoG.position.set(-.8,1.35,-.95);infoG.rotation.y=.62;infoG.visible=false;tiltG.add(infoG);
+function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function vrItems(){
+ if(!vrGroup){const items=GROUPS.map(([name])=>({label:name+'  ›',on:()=>false,fn:()=>{vrGroup=name;hotIdx=-1;ctlDirty=true}}));
+  const home=A.find(a=>a.label()==='Home / Reset');if(home)items.push({label:'Home / Reset',on:home.on,fn:home.fn});
+  const exit=A.find(a=>a.label()==='Exit VR');if(exit)items.push({label:'Exit VR',on:()=>false,fn:exit.fn});
+  return items}
+ const items=[{label:'‹ Back to menu',on:()=>false,fn:()=>{vrGroup=null;hotIdx=-1;ctlDirty=true}}];
+ groupActions(vrGroup,true).forEach(a=>items.push({label:a.label(),on:a.on,fn:a.fn}));
+ return items}
+function btnRect(i,n){const cols=2,pad=30,gap=14,rows=Math.max(1,Math.ceil(n/cols));
+ const w=(PW-pad*2-gap*(cols-1))/cols,top=96,avail=PHH-top-64,h=Math.min(168,(avail-gap*(rows-1))/rows);
+ return{x:pad+(i%cols)*(w+gap),y:top+Math.floor(i/cols)*(h+gap),w,h}}
+let hotIdx=-1;
+function drawCtl(){const g=pcv.getContext('2d');g.clearRect(0,0,PW,PHH);g.fillStyle='rgba(10,12,15,.95)';rrect(g,0,0,PW,PHH,34);g.fill();g.strokeStyle='rgba(232,228,218,.35)';g.lineWidth=5;rrect(g,3,3,PW-6,PHH-6,32);g.stroke();
+ g.textBaseline='middle';g.textAlign='left';g.fillStyle='#9fd0ff';g.font='bold 34px sans-serif';g.fillText(vrGroup?('Menu: '+vrGroup):'L1 station with arms v7: menu',32,44);
+ if(path.id){g.fillStyle='#ffcf8a';g.font='bold 26px sans-serif';g.textAlign='right';g.fillText(PATHS[path.id].name+' · Stop '+(path.idx+1)+' of '+PATHS[path.id].stops.length,PW-124,44);g.textAlign='left'}
+ else if(ride&&ride.fr.isPod){g.fillStyle='#ffcf8a';g.font='bold 26px sans-serif';g.textAlign='right';g.fillText('Pod '+ride.fr.pod.x.toFixed(0)+' m · '+ride.fr.pod.v.toFixed(1)+' m/s',PW-124,44);g.textAlign='left'}
+ g.fillStyle='#f2ead8';rrect(g,PW-104,14,76,60,16);g.fill();g.fillStyle='#14171c';g.font='bold 44px sans-serif';g.textAlign='center';g.fillText('\u2013',PW-66,46);g.textAlign='left';
+ const items=vrItems();
+ items.forEach((a,i)=>{const r=btnRect(i,items.length),on=a.on(),hot=hotIdx===i;
+  g.fillStyle=hot?'#4a7cc0':on?'#2d4f7c':'#22262d';rrect(g,r.x,r.y,r.w,r.h,20);g.fill();
+  g.strokeStyle=hot?'#cfe4ff':on?'#6fb1ff':'rgba(232,228,218,.4)';g.lineWidth=hot?5:3;rrect(g,r.x,r.y,r.w,r.h,20);g.stroke();
+  let tx=a.label,fs=36;g.font='bold '+fs+'px sans-serif';while(g.measureText(tx).width>r.w-28&&fs>18){fs-=2;g.font='bold '+fs+'px sans-serif'}
+  g.fillStyle='#f2ead8';g.textAlign='center';g.fillText(tx,r.x+r.w/2,r.y+r.h/2);g.textAlign='left'});
+ g.fillStyle='#cfc9ba';g.font='23px sans-serif';g.fillText('Left stick moves · right stick turns · trigger selects · X menu · Y info · \u2013 reduces panel (X/Y bring it back)',32,PHH-34);ptex.needsUpdate=true}
+function wrapT(g,t,x,y,w,lh){const ws=t.split(' ');let l='';for(let i=0;i<ws.length;i++){const tt2=l?l+' '+ws[i]:ws[i];if(g.measureText(tt2).width>w&&l){g.fillText(l,x,y);y+=lh;l=ws[i]}else l=tt2}if(l){g.fillText(l,x,y);y+=lh}return y}
+function drawInfo(){const g=icv.getContext('2d');g.fillStyle='rgba(10,12,15,.96)';g.fillRect(0,0,1024,640);g.strokeStyle='rgba(232,228,218,.35)';g.lineWidth=6;g.strokeRect(3,3,1018,634);g.textBaseline='top';g.textAlign='left';
+ g.fillStyle='#9fd0ff';g.font='bold 38px sans-serif';g.fillStyle='#f2ead8';rrect(g,920,14,76,60,16);g.fill();g.fillStyle='#14171c';g.font='bold 44px sans-serif';g.textAlign='center';g.fillText('\u2013',958,26);g.textAlign='left';g.fillStyle='#9fd0ff';g.font='bold 38px sans-serif';let y=wrapT(g,selName,28,22,872,46)+6;
+ g.fillStyle='#c9d2de';g.font='26px sans-serif';selSpec.split('\n').forEach(l=>{if(y<420)y=wrapT(g,l,28,y,968,32)});
+ g.fillStyle='#ffcf8a';g.font='bold 27px sans-serif';g.fillText(gravText,28,424);
+ g.fillStyle='#e8b27a';g.font='25px sans-serif';wrapT(g,capTxt,28,Math.max(y+8,462),968,30);
+ if(performance.now()<vrMsg.until){g.fillStyle='#3fe08a';g.font='bold 27px sans-serif';g.fillText(vrMsg.t,28,598)}
+ itex.needsUpdate=true}
+function syncPanels(){ctlG.visible=inVR&&ctlOn;infoG.visible=inVR&&infoOn;ctlDirty=true;infoDirty=true}
+function aim(c,obj){tm.identity().extractRotation(c.matrixWorld);ray.ray.origin.setFromMatrixPosition(c.matrixWorld);ray.ray.direction.set(0,0,-1).applyMatrix4(tm);return Array.isArray(obj)?ray.intersectObjects(obj,false)[0]:ray.intersectObject(obj,false)[0]}
+function panelIdx(c){if(!ctlG.visible)return -1;const h=aim(c,ctlPanel);if(!h||!h.uv)return -1;const px=h.uv.x*PW,py=(1-h.uv.y)*PHH;if(px>=PW-104&&px<=PW-28&&py>=14&&py<=74)return -2;const n=vrItems().length;for(let i=0;i<n;i++){const r=btnRect(i,n);if(px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h)return i}return -1}
+let gripC=null,sq=[false,false];const gOff=new THREE.Matrix4();
+function grabStart(c){if(ride||auto){toast('Grip tilts the scene in the table and big views');return}gripC=c;c.updateMatrixWorld(true);pivot.updateMatrixWorld(true);gOff.copy(c.matrixWorld).invert().multiply(pivot.matrixWorld);flyOn=false;refresh()}
+const ctrls=[0,1].map(i=>{const c=R.xr.getController(i);
+ c.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,0,0),V(0,0,-6)]),new THREE.LineBasicMaterial({color:0x9fd0ff})));
+ c.add(new THREE.Mesh(new THREE.SphereGeometry(.025,12,8),new THREE.MeshBasicMaterial({color:0xffffff})));
+ c.addEventListener('selectstart',()=>{const k=panelIdx(c);if(k===-2){ctlOn=false;syncPanels();refresh();return}if(k>=0){const it=vrItems()[k];if(it)it.fn();ctlDirty=true;return}if(infoG.visible){const ih=aim(c,infoPanel);if(ih&&ih.uv){const ipx=ih.uv.x*1024,ipy=(1-ih.uv.y)*640;if(ipx>=920&&ipx<=996&&ipy>=14&&ipy<=74){infoOn=false;syncPanels();refresh();return}}}const q=aim(c,picks);if(q)showInfo(q.object.userData.n,q.object.userData.s)});
+ c.addEventListener('squeezestart',()=>{sq[i]=true;grabStart(c)});
+ c.addEventListener('squeezeend',()=>{sq[i]=false;if(gripC===c){gripC=null;const o=sq[0]?ctrls[0]:sq[1]?ctrls[1]:null;if(o)grabStart(o)}});
+ tiltG.add(c);return c});
+const prevB={};let lastB=0;const v1=V(),v2=V(),qI=new THREE.Quaternion();
+function btnPress(h,bi){if(h==='right'&&bi===4){photoReq=true}
+ else if(h==='right'&&bi===5){const n=performance.now();if(n-lastB<1500)exitVR();else{lastB=n;msg('Press B again to exit VR')}}
+ else if(h==='left'&&bi===4){ctlOn=!ctlOn;syncPanels();refresh()}
+ else if(h==='left'&&bi===5){infoOn=!infoOn;syncPanels();refresh()}}
+let padHintT=0;
+const dz=v=>{const a=Math.abs(v);return a<.15?0:Math.sign(v)*Math.min(1,(a-.15)/.85)};
+function pads(dt){const ses=R.xr.getSession();if(!ses)return;ses.inputSources.forEach(src=>{const gp=src.gamepad;if(!gp)return;const h=src.handedness,ax=dz(gp.axes.length>=4?gp.axes[2]:0),ay=dz(gp.axes.length>=4?gp.axes[3]:0);
+ if(auto==='seq'&&(ax||ay)&&performance.now()>padHintT){padHintT=performance.now()+6000;msg('Tour playing — pause it in Menu, Travel, to take control')}
+ if(h==='left'&&!(auto==='seq')){if(ax||ay){
+   if(ride){camera.getWorldDirection(v1);qI.copy(ride.fr.o.getWorldQuaternion(new THREE.Quaternion())).invert();v1.applyQuaternion(qI);const hh=(v1.x*v1.x+v1.z*v1.z<.06)?ride.yaw+Math.PI:Math.atan2(v1.x,v1.z),f=-ay*1.9*dt,s=ax*1.9*dt;
+    ride.u=clamp(ride.u+Math.sin(hh)*f-Math.cos(hh)*s,-ride.fr.hw+.25,ride.fr.hw-.25);ride.w=clamp(ride.w+Math.cos(hh)*f+Math.sin(hh)*s,-ride.fr.hl,ride.fr.hl);
+    if(ride.fr.isPod){ride.u=clamp(ride.u,-.7,.7);ride.w=clamp(ride.w,-.8,.8)}}
+   else{if(auto==='fly'){auto=null;flyOn=false;refresh()}const spd=view.kind==='life'?FS[flyI]:view.kind==='big'?2.5:.8;camera.getWorldDirection(v1);v1.y=0;if(v1.lengthSq()>1e-5){v1.normalize();v2.set(-v1.z,0,v1.x);rig.position.addScaledVector(v1,-ay*spd*dt).addScaledVector(v2,ax*spd*dt)}}}}
+ else if(h==='right'&&!(auto==='seq')){snapCool-=dt;
+  if(snapOn){if(Math.abs(ax)>.6&&snapCool<=0){const st=(ax>0?-1:1)*Math.PI/6;if(ride)ride.yaw+=st;else rig.rotation.y+=st;snapCool=.35}
+   if(ride&&ay){const f=-ay*1.9*dt;ride.u=clamp(ride.u-Math.sin(ride.yaw)*f,-ride.fr.hw+.25,ride.fr.hw-.25);ride.w=clamp(ride.w-Math.cos(ride.yaw)*f,-ride.fr.hl,ride.fr.hl);if(ride.fr.isPod){ride.u=clamp(ride.u,-.7,.7);ride.w=clamp(ride.w,-.8,.8)}}
+   else if(!ride&&ay){if(auto==='fly'){auto=null;flyOn=false;refresh()}rig.position.y-=ay*(view.kind==='life'?FS[flyI]*.6:.6)*dt}}
+  else if(ride){if(ax)ride.yaw-=ax*1.1*dt;
+   if(ay){const f=-ay*1.9*dt;ride.u=clamp(ride.u-Math.sin(ride.yaw)*f,-ride.fr.hw+.25,ride.fr.hw-.25);ride.w=clamp(ride.w-Math.cos(ride.yaw)*f,-ride.fr.hl,ride.fr.hl);if(ride.fr.isPod){ride.u=clamp(ride.u,-.7,.7);ride.w=clamp(ride.w,-.8,.8)}}}
+  else{if(ax)rig.rotation.y-=ax*1.1*dt;if(ay){if(auto==='fly'){auto=null;flyOn=false;refresh()}rig.position.y-=ay*(view.kind==='life'?FS[flyI]*.6:.6)*dt}}}
+ [4,5].forEach(bi=>{const key=h+bi,pr=!!(gp.buttons[bi]&&gp.buttons[bi].pressed);if(pr&&!prevB[key])btnPress(h,bi);prevB[key]=pr})})}
+function exitVR(){const s=R.xr.getSession();if(s)s.end()}
+R.xr.addEventListener('sessionstart',()=>{if(!qualityTouched){qualityHigh=false;applyQuality()}try{if(typeof R.xr.setFoveation==='function')R.xr.setFoveation(qualityHigh?.35:.65);const ses=R.xr.getSession();if(ses&&ses.updateRenderState)ses.updateRenderState({fixedFoveation:qualityHigh?.35:.65})}catch(e){}inVR=true;ctlOn=true;infoOn=true;vrGroup=null;{const w=$('welcome');if(w)w.hidden=true}gripC=null;sq=[false,false];photoReq=false;camera.position.set(0,0,0);camera.rotation.set(0,0,0);setKind('table');syncPanels();drawTray()});
+R.xr.addEventListener('sessionend',()=>{if(!qualityTouched){qualityHigh=true;applyQuality()}inVR=false;gripC=null;leaveRide();stopAuto();rig.position.set(0,0,0);rig.rotation.set(0,0,0);pivotReset();view.kind='life';view.yaw=0;placeWorld();syncPanels();size();flat.go=null;goViewFlatReset();drawTray();if(photos.length)toast('Photos from VR are below. Tap Save.')});
+function goViewFlatReset(){const[p,t]=GV.all;flat.th=Math.atan2(p.z-t.z,p.x-t.x);const d=p.clone().sub(t);flat.r=d.length();flat.ph=Math.acos(d.y/flat.r);flat.t.copy(t);flatApply()}
+{const vb=$('vrBtn');let sess=null;vb.hidden=false;vb.textContent='CHECKING VR…';
+ if(!navigator.xr){vb.textContent='VR NOT AVAILABLE IN THIS BROWSER'}
+ else navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok){vb.textContent='VR NOT SUPPORTED HERE';return}vb.textContent='ENTER VR';
+  vb.onclick=()=>{if(sess){sess.end();return}navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']}).then(s=>{sess=s;s.addEventListener('end',()=>{sess=null;vb.textContent='ENTER VR'});return R.xr.setSession(s).then(()=>{vb.textContent='EXIT VR'})}).catch(e=>{vb.textContent='VR FAILED: '+((e&&e.message)||e)})}}).catch(()=>{vb.textContent='VR CHECK FAILED'})}
+
+// live gravity readout: radius from the spin axis in rotor (station) coordinates
+const gravV=V();
+function updGrav(dt){gravT-=dt;if(gravT>0)return;gravT=.25;let t;
+ if(view.kind!=='life')t='Gravity: — (model view; enter station size)';
+ else{camera.getWorldPosition(gravV);rotor.worldToLocal(gravV);const r=Math.hypot(gravV.x,gravV.y);
+  t=r>260?'Gravity: — (outside the station)':'Gravity here: '+gAt(r).toFixed(2)+' g at '+r.toFixed(0)+' m ('+Math.round(r*3.281)+' ft) from the axis'}
+ if(t!==gravText){gravText=t;const el=$('grav');if(el)el.textContent=t;infoDirty=true}}
+// ---------------- loop ----------------
+applyHull();applyLiq();applyCut();setFuel(FN[fuelI]);goViewFlatReset();refresh();
+let prev=performance.now();
+function updLods(){camera.getWorldPosition(v1);const s=world.scale.x||1;lods.forEach(l=>{const d=l.par.localToWorld(l.p.clone()).distanceTo(v1)/s,on=d<l.dist*(l.on?1.12:1);if(on!==l.on){l.on=on;l.g.visible=on}})}
+function tick(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;tt+=dt;updFade(now);
+ if(R.xr.isPresenting)pads(dt);
+ keyWalk(dt);
+ if(!R.xr.isPresenting&&ride&&holdWalk){const f=1.8*dt;ride.u=clamp(ride.u-Math.sin(ride.yaw)*f,-ride.fr.hw+.25,ride.fr.hw-.25);ride.w=clamp(ride.w-Math.cos(ride.yaw)*f,-ride.fr.hl,ride.fr.hl);if(ride.fr.isPod){ride.u=clamp(ride.u,-.7,.7);ride.w=clamp(ride.w,-.8,.8)}}
+ if(gripC){tm.multiplyMatrices(gripC.matrixWorld,gOff);tm.decompose(pivot.position,pivot.quaternion,pivot.scale)}
+ const sp=SPN[spinI];rotor.rotation.z+=WRAD*sp*dt;const tf=ride?1:Math.max(sp,1);elapsed+=dt*tf;ldist+=.4*dt*tf;
+ if(flyOn&&!auto){if(inVR&&view.kind!=='life'){view.yaw+=dt*.25;placeWorld()}else if(!inVR&&!ride){flat.th+=dt*.22}}
+ if(flat.go){const g=flat.go;g.u=Math.min(1,g.u+dt/1.5);const e=g.u<.5?2*g.u*g.u:1-Math.pow(-2*g.u+2,2)/2;flat.t.lerpVectors(g.from.t,g.to.t,e);flat.r=lerp(g.from.r,g.to.r,e);flat.th=lerp(g.from.th,g.to.th,e);flat.ph=lerp(g.from.ph,g.to.ph,e);if(g.u>=1)flat.go=null}
+ pods.forEach(p=>{p.x=podX(p,elapsed+p.off);p.v=(podX(p,elapsed+p.off+.1)-p.x)/.1;p.car.position.set(p.x,p.s*6.2,podZ(p.zone,p.x))});
+ loops.forEach(({r0,len,cabs})=>{const P=2*len+2.2;cabs.forEach((m,c)=>{const d=(ldist+c*P/19)%P;let x,y;
+  if(d<len){x=r0+d;y=-.55}else if(d<len+1.1){x=r0+len;y=-.55+(d-len)}else if(d<2*len+1.1){x=r0+len-(d-len-1.1);y=.55}else{x=r0;y=.55-(d-2*len-1.1)}
+  m.position.set(x,y,.5)})});
+ walkers.forEach(w=>{w.pr.g.visible=walkersOn;if(walkersOn)updWalker(w,dt)});
+ updTrip(dt);placeTrip();doorCheck(dt);
+ {const eh=camera.position.y>.3?camera.position.y:1.6,tl=inVR?lookTilt:0;tiltG.rotation.x=tl;tiltG.position.set(0,eh-eh*Math.cos(tl),-eh*Math.sin(tl))}
+ pivot.updateMatrixWorld(true);world.updateMatrixWorld(true);clipW.copy(clipPlane).applyMatrix4(world.matrixWorld);
+ if(ride){rideRig()}
+ else if(auto){runAuto(dt)}
+ else if(!inVR){flatApply()}
+ rig.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+ updDogs(dt);updLods();updGrav(dt);
+ if(R.xr.isPresenting){
+  let hi=-1;ctrls.forEach(c=>{const k=panelIdx(c);if(k>=0)hi=k});
+  if(vrMsg.until&&performance.now()>vrMsg.until){vrMsg.until=0;infoDirty=true}
+  if(hi!==hotIdx){hotIdx=hi;ctlDirty=true}
+  if(ride&&ride.fr.isPod)ctlDirty=true;
+  if(ctlDirty&&ctlG.visible){drawCtl();ctlDirty=false}if(infoDirty&&infoG.visible){drawInfo();infoDirty=false}}
+ R.render(S,camera);
+ if(photoReq)doPhoto()}
+R.setAnimationLoop(tick);
+})();
+</script>
+
+<script>
+/* Panel-reduce system (14 Dec 2026): every panel gets a big top-right
+   minimise button; collapsing leaves a labelled pill that reopens it.
+   Master Hide/Show all panels button bottom-left, or press H. */
+(function(){
+"use strict";
+var PANELS = [{"id": "info", "label": "Info"}, {"id": "cap", "label": "Caption", "external": true}, {"id": "menu", "label": "Menu"}, {"id": "welcome", "label": "Start"}, {"id": "tray", "label": "Photos", "external": true}, {"id": "bar", "label": "Controls"}];
+var state = {};
+function isVisible(el){ return !!el && !el.hidden && getComputedStyle(el).display !== 'none'; }
+function makePill(cfg, rect){
+  var pill = document.createElement('button');
+  pill.type = 'button'; pill.className = 'reduce-pill';
+  pill.textContent = cfg.label + ' +';
+  pill.setAttribute('aria-label', 'Reopen ' + cfg.label + ' panel');
+  if (cfg.id === 'welcome'){ pill.style.left = '12px'; pill.style.bottom = '80px'; }
+  else if (rect){
+    pill.style.right = Math.max(8, window.innerWidth - rect.right + 8) + 'px';
+    if (rect.top > window.innerHeight / 2) pill.style.bottom = Math.max(8, window.innerHeight - rect.bottom + 8) + 'px';
+    else pill.style.top = Math.max(8, rect.top + 8) + 'px';
+  } else { pill.style.right = '12px'; pill.style.top = '12px'; }
+  pill.addEventListener('click', function(ev){ ev.stopPropagation(); expand(cfg.id); });
+  document.body.appendChild(pill);
+  return pill;
+}
+function collapse(id){
+  var s = state[id]; if (!s || s.collapsed) return;
+  var rect = s.el.getBoundingClientRect();
+  s.collapsed = true;
+  s.el.classList.add('panel-reduced');
+  if (s.btn) s.btn.style.display = 'none';
+  s.pill = makePill(s.cfg, rect);
+}
+function expand(id){
+  var s = state[id]; if (!s) return;
+  s.collapsed = false;
+  s.el.classList.remove('panel-reduced');
+  if (s.el.hidden) s.el.hidden = false;
+  if (s.pill){ s.pill.remove(); s.pill = null; }
+  if (s.btn) s.btn.style.display = '';
+  syncExternal();
+}
+function syncExternal(){
+  PANELS.forEach(function(cfg){
+    if (!cfg.external) return;
+    var s = state[cfg.id]; if (!s || !s.btn) return;
+    var show = !s.collapsed && isVisible(s.el) && (cfg.id !== 'cap' || s.el.textContent.trim().length > 0);
+    s.btn.style.display = show ? 'flex' : 'none';
+    if (show){
+      var r = s.el.getBoundingClientRect();
+      s.btn.style.left = Math.max(4, r.right - 56) + 'px';
+      s.btn.style.top = Math.max(4, r.top + 8) + 'px';
+    }
+  });
+}
+PANELS.forEach(function(cfg){
+  var el = document.getElementById(cfg.id);
+  if (!el) return;
+  el.setAttribute('data-reducible', cfg.id);
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'reduce-btn' + (cfg.external ? ' external' : (cfg.id === 'bar' ? ' inbar' : ''));
+  btn.textContent = '\u2013';
+  btn.title = 'Reduce ' + cfg.label + ' panel';
+  btn.setAttribute('aria-label', 'Reduce ' + cfg.label + ' panel');
+  btn.addEventListener('pointerdown', function(ev){ ev.stopPropagation(); });
+  btn.addEventListener('click', function(ev){ ev.stopPropagation(); collapse(cfg.id); });
+  if (cfg.external) document.body.appendChild(btn); else el.appendChild(btn);
+  state[cfg.id] = { cfg: cfg, el: el, btn: btn, pill: null, collapsed: false };
+  /* If the app itself reopens a collapsed panel (e.g. Menu button), follow it. */
+  var prevHidden = el.hidden;
+  new MutationObserver(function(){
+    var s = state[cfg.id];
+    /* App reopening the menu (hidden true -> false) also un-collapses it;
+       collapsing itself does not change `hidden`, so it stays collapsed. */
+    if (s.collapsed && cfg.id === 'menu' && prevHidden && !el.hidden) expand(cfg.id);
+    prevHidden = el.hidden;
+    syncExternal();
+  }).observe(el, { attributes: true, attributeFilter: ['hidden', 'class'], childList: true, characterData: true, subtree: cfg.id === 'cap' });
+});
+var master = document.createElement('button');
+master.type = 'button'; master.id = 'masterPanels';
+master.textContent = 'Hide all panels';
+master.setAttribute('aria-label', 'Hide all panels');
+master.setAttribute('aria-pressed', 'false');
+function toggleAll(){
+  var hidden = document.body.classList.toggle('panels-all-hidden');
+  master.textContent = hidden ? 'Show panels' : 'Hide all panels';
+  master.setAttribute('aria-label', hidden ? 'Show panels' : 'Hide all panels');
+  master.setAttribute('aria-pressed', hidden ? 'true' : 'false');
+  syncExternal();
+}
+master.addEventListener('click', function(ev){ ev.stopPropagation(); toggleAll(); });
+document.body.appendChild(master);
+window.addEventListener('keydown', function(e){
+  if ((e.key === 'h' || e.key === 'H') && !e.metaKey && !e.ctrlKey && !e.altKey) toggleAll();
+});
+window.addEventListener('resize', syncExternal);
+setInterval(syncExternal, 400);
+syncExternal();
+})();
+</script>
+</body>
+</html>

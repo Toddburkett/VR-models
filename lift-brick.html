@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lift Brick Rev 3 — Exploded 3D (17 Dec 2026)</title>
+<style>
+ html,body{margin:0;height:100%;overflow:hidden;background:#05080d;font-family:system-ui,sans-serif;color:#eaf4ff}
+ #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+ .panel{position:fixed;background:rgba(8,18,30,.88);border:1px solid #2b587f;border-radius:12px;padding:14px 16px;backdrop-filter:blur(6px);z-index:5}
+ #info{top:14px;left:14px;max-width:340px}
+ #info h1{font-size:19px;margin:0 34px 6px 0}
+ #info p{font-size:13px;line-height:1.45;margin:4px 0;color:#bcd8f2}
+ #ctrl{left:14px;bottom:14px;width:300px}
+ #read{right:14px;top:14px;width:262px;font-size:13px;padding-top:52px}
+ #read h2,#ctrl h2{font-size:15px;margin:0 34px 8px 0}
+ .row{display:flex;justify-content:space-between;padding:2.5px 0;border-bottom:1px solid rgba(90,140,190,.18)}
+ .row b{color:#ffd166;font-variant-numeric:tabular-nums}
+ label.sl{display:block;font-size:13px;margin:10px 0 3px;color:#bcd8f2}
+ input[type=range]{width:100%;accent-color:#ffd166;height:26px}
+ .btns{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+ button{background:#123a5c;color:#eaf4ff;border:1px solid #3a739f;border-radius:8px;padding:8px 10px;font-size:13px;cursor:pointer;min-height:38px}
+ button.on{background:#ffd166;color:#12202f;font-weight:700;border-color:#ffd166}
+ .reduce{position:absolute;top:8px;right:8px;width:48px;height:48px;border-radius:10px;background:#f4ead2;color:#12202f;font-size:26px;font-weight:700;border:none;cursor:pointer;line-height:1}
+ .pill{position:fixed;z-index:6;background:#f4ead2;color:#12202f;border:none;border-radius:999px;padding:12px 18px;font-size:14px;font-weight:700;cursor:pointer;display:none;min-height:48px}
+ #hideAll{position:fixed;left:14px;bottom:14px;z-index:4;display:none}
+ #masterWrap{position:fixed;right:14px;bottom:14px;z-index:7}
+ #master{background:#f4ead2;color:#12202f;font-weight:700;border:none;border-radius:999px;padding:13px 20px;font-size:14px;cursor:pointer;min-height:48px}
+ #vrBtn{position:fixed;right:14px;bottom:76px;z-index:7;background:#ffd166;color:#12202f;font-weight:800;border:none;border-radius:10px;padding:14px 22px;font-size:15px;cursor:pointer;display:none}
+ #viewBar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:8;display:flex;gap:8px;align-items:center}
+ #viewBar button{background:#f4ead2;color:#12202f;font-weight:800;border:none;border-radius:999px;min-width:52px;min-height:52px;font-size:20px;padding:12px 18px;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+ #fitBtn{font-size:15px!important}
+ #partInfo{left:50%;transform:translateX(-50%);bottom:78px;max-width:520px;width:calc(100% - 40px);display:none;text-align:center}
+ #partInfo h3{margin:0 34px 4px;font-size:16px;color:#ffd166}
+ #partInfo p{margin:0;font-size:13px;color:#bcd8f2}
+ .hint{font-size:12px;color:#7fa8c9}
+ @media(max-width:760px){#info{max-width:240px}#read{display:none}#ctrl{width:240px}#viewBar{bottom:80px}}
+</style></head><body>
+<canvas id="c"></canvas>
+
+<div class="panel" id="info"><button class="reduce" data-p="info" aria-label="Reduce info panel">–</button>
+<h1>Lift Brick Rev 3</h1>
+<p>Self-powered module · 340×340×480 mm (13.4×13.4×18.9 in) · ~25 kg (55 lb)</p>
+<p>Nominal 700 W RF → <b style="color:#ffd166">154 kgf (339 lbf)</b> predicted*</p>
+<p class="hint">Drag orbit · wheel/pinch zoom · right-drag pan · tap a part for its spec. *Thrust conditional on Mills-magnitude premise. E-Cat vendor claim, unverified.</p></div>
+
+<div class="panel" id="ctrl"><button class="reduce" data-p="ctrl" aria-label="Reduce controls panel">–</button>
+<h2>Controls</h2>
+<label class="sl">Exploded view <span id="exVal">0%</span></label>
+<input type="range" id="explode" min="0" max="100" value="0">
+<label class="sl">Shell transparency <span id="trVal">0%</span></label>
+<input type="range" id="transp" min="0" max="90" value="0">
+<label class="sl">Throttle</label>
+<div class="btns" id="throttleBtns"></div>
+<div class="btns">
+<button id="labelBtn" class="on">Labels</button>
+<button id="spinBtn">Auto-rotate</button>
+<button id="resetBtn">Reset view</button>
+</div></div>
+
+<div class="panel" id="read"><button class="reduce" data-p="read" aria-label="Reduce readout panel">–</button>
+<h2>Operating point</h2><div id="readRows"></div>
+<p class="hint" id="readNote"></p></div>
+
+<div class="panel" id="partInfo"><button class="reduce" data-p="partInfo" aria-label="Reduce part panel">–</button>
+<h3 id="partName"></h3><p id="partSpec"></p></div>
+
+<button class="pill" id="pill-info" style="top:14px;left:14px">Info +</button>
+<button class="pill" id="pill-ctrl" style="left:14px;bottom:14px">Controls +</button>
+<button class="pill" id="pill-read" style="right:14px;top:14px">Readout +</button>
+<button class="pill" id="pill-partInfo" style="left:50%;transform:translateX(-50%);bottom:14px">Part +</button>
+<div id="viewBar"><button id="zoomOut" aria-label="Zoom out, shrink object">−</button><button id="fitBtn">◎ Center / Fit all</button><button id="zoomIn" aria-label="Zoom in">+</button></div>
+<div id="masterWrap"><button id="master">Hide all panels</button></div>
+<button id="vrBtn">ENTER VR</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+// ---------- operating presets (from operating-point doc) ----------
+var PRESETS=[
+ {name:"Idle",rf:100,elec:0.29,heat:0.36,loop:45,tj:80,fer:40,flux:96,thrust:22,note:"Lit idle — plasma kept alive for fast throttle response."},
+ {name:"Hover",rf:380,elec:0.76,heat:0.89,loop:85,tj:140,fer:90,flux:86,thrust:83,note:"Hover band 55–60% nominal thrust — differential steering authority."},
+ {name:"Nominal",rf:700,elec:1.23,heat:1.40,loop:110,tj:175,fer:125,flux:79,thrust:154,note:"★ Design point — best efficiency band, ~70% of Max thermal stress."},
+ {name:"Ramp",rf:850,elec:1.44,heat:1.64,loop:130,tj:200,fer:160,flux:72,thrust:187,note:"Sustainable indefinitely — climb / heavy lift."},
+ {name:"Max",rf:1000,elec:1.67,heat:1.88,loop:150,tj:225,fer:200,flux:64,thrust:220,note:"BURST — Tj at rating, life ~0.25× nominal. Log over-temp time."}
+];
+var preset=PRESETS[2];
+
+// ---------- renderer / scene ----------
+var canvas=document.getElementById('c');
+var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+if(renderer.xr) renderer.xr.enabled=true;
+var scene=new THREE.Scene();
+scene.background=new THREE.Color(0x05080d);
+scene.fog=new THREE.Fog(0x05080d,4,11);
+var camera=new THREE.PerspectiveCamera(46,1,0.01,60);
+// environment reflections (procedural PMREM from a gradient scene)
+try{
+ var envScene=new THREE.Scene();
+ var geo=new THREE.SphereGeometry(10,16,12);
+ var mat=new THREE.MeshBasicMaterial({side:THREE.BackSide,color:0x1a2c42});
+ envScene.add(new THREE.Mesh(geo,mat));
+ var sun=new THREE.Mesh(new THREE.SphereGeometry(1.4,12,8),new THREE.MeshBasicMaterial({color:0xfff2d8}));
+ sun.position.set(6,7,3); envScene.add(sun);
+ var strip=new THREE.Mesh(new THREE.BoxGeometry(9,0.6,1.2),new THREE.MeshBasicMaterial({color:0x9fd4ff}));
+ strip.position.set(-5,3,-6); envScene.add(strip);
+ var pm=new THREE.PMREMGenerator(renderer);
+ scene.environment=pm.fromScene(envScene,0.04).texture;
+}catch(e){}
+var key=new THREE.DirectionalLight(0xfff1da,1.55); key.position.set(1.6,2.4,1.2);
+key.castShadow=true; key.shadow.mapSize.set(1024,1024); scene.add(key);
+scene.add(new THREE.HemisphereLight(0x9fc4e8,0x1a1410,0.55));
+var rim=new THREE.DirectionalLight(0x7fb8ff,0.7); rim.position.set(-2,1,-1.6); scene.add(rim);
+var plasmaLight=new THREE.PointLight(0x54f0d0,0.9,1.6); plasmaLight.position.set(0,0.42,0); scene.add(plasmaLight);
+// floor
+var floor=new THREE.Mesh(new THREE.CircleGeometry(0.95,48),
+ new THREE.MeshStandardMaterial({color:0x0a121e,roughness:0.95,metalness:0.25}));
+floor.material.envMapIntensity=0.15;floor.rotation.x=-Math.PI/2; floor.position.y=-0.012; floor.receiveShadow=true; scene.add(floor);
+var grid=new THREE.PolarGridHelper(0.85,12,7,48,0x2b587f,0x16324e);
+grid.position.y=0.001; scene.add(grid);
+// stars
+(function(){var n=700,pos=new Float32Array(n*3);
+ for(var i=0;i<n;i++){var r=8+Math.random()*4,th=Math.random()*6.283,ph=Math.acos(2*Math.random()-1);
+  pos[i*3]=r*Math.sin(ph)*Math.cos(th);pos[i*3+1]=Math.abs(r*Math.cos(ph))*0.7;pos[i*3+2]=r*Math.sin(ph)*Math.sin(th);}
+ var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xaaccee,size:0.022})));})();
+
+// ---------- materials ----------
+function std(c,r,m,extra){var o={color:c,roughness:r,metalness:m};if(extra)for(var k in extra)o[k]=extra[k];
+ return new THREE.MeshStandardMaterial(o);}
+var MAT={
+ steel:std(0xb9c4cc,0.32,0.9), darkSteel:std(0x4a545e,0.45,0.85),
+ copper:std(0xb87333,0.35,0.95), ferrite:std(0x2e2a28,0.62,0.35),
+ ceramic:std(0xe8e0cc,0.55,0.05,{transparent:true,opacity:0.5,side:THREE.DoubleSide}), panel:std(0x27333f,0.5,0.7),
+ ecat:std(0xdfe6ea,0.42,0.25), teal:std(0x14555a,0.45,0.5),
+ red:std(0x8c2f26,0.5,0.4), blue:std(0x1d4e89,0.5,0.4),
+ gold:std(0xc9a227,0.35,0.9)
+};
+var shellMats=[MAT.panel,MAT.steel]; // faded by transparency slider (cloned below)
+MAT.panelShell=MAT.panel.clone(); MAT.steelShell=MAT.steel.clone();
+shellMats=[MAT.panelShell,MAT.steelShell];
+shellMats.forEach(function(m){m.transparent=true;});
+
+// ---------- build parts (metres; origin at Brick base centre) ----------
+var brick=new THREE.Group(); scene.add(brick);
+var parts=[]; // {group,name,spec,base:Vector3,explode:Vector3,labelY}
+function part(name,spec,explode){
+ var g=new THREE.Group(); brick.add(g);
+ var p={group:g,name:name,spec:spec,explode:new THREE.Vector3(explode[0],explode[1],explode[2]),base:new THREE.Vector3()};
+ parts.push(p); return p;
+}
+function box(p,w,h,d,x,y,z,mat){
+ var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true;
+ m.userData.part=p; p.group.add(m); return m;
+}
+function cyl(p,rt,rb,h,x,y,z,mat,seg,open){
+ var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||40,1,!!open),mat);
+ m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true;
+ m.userData.part=p; p.group.add(m); return m;
+}
+// 16 outer panels (shell) — four sides + top frame
+var pPanels=part("16 · Outer panels","RF-shielded vented shell, 340×340×480 mm envelope. Transparency slider fades these + chamber housing.",[0,0,0]);
+(function(){
+ var t=0.008,H=0.48,W=0.34;
+ [[0,H/2,W/2,W,H,t],[0,H/2,-W/2,W,H,t]].forEach(function(a){box(pPanels,a[3],a[4],a[5],a[0],a[1],a[2],MAT.panelShell);});
+ [[-W/2,H/2,0],[W/2,H/2,0]].forEach(function(a){box(pPanels,t,H,W,a[0],a[1],a[2],MAT.panelShell);});
+ // vent slots front
+ for(var i=0;i<7;i++) box(pPanels,0.20,0.008,0.004,0,0.06+i*0.028,0.172,MAT.darkSteel);
+ // corner posts
+ [[-.166,-.166],[.166,-.166],[-.166,.166],[.166,.166]].forEach(function(a){
+  box(pPanels,0.014,H,0.014,a[0],H/2,a[1],MAT.darkSteel);});
+})();
+// 1 thrust plate
+var pPlate=part("1 · Slot thrust plate + load cell","Rated ≥300 kgf (660 lbf). Thrust bears here — never through guide rails. Load cell = per-Brick thrust sensor.",[0,0.34,0]);
+box(pPlate,0.40,0.022,0.40,0,0.492,0,std(0x39434d,0.5,0.8));
+box(pPlate,0.20,0.018,0.20,0,0.472,0,MAT.steel);
+cyl(pPlate,0.035,0.035,0.03,0,0.515,0,MAT.gold,24);
+// 2 ferrite rings + 3 pole pieces
+var pFerrite=part("2 · Catch ferrite ring array","Ceramic ferrite, sized at 79% flux (125 °C nominal), checked at 64% (Max, 200 °C). Curie ≈450 °C.",[0,0.24,0]);
+for(var i=0;i<3;i++){
+ var ring=new THREE.Mesh(new THREE.TorusGeometry(0.105,0.021,14,44),MAT.ferrite);
+ ring.rotation.x=Math.PI/2; ring.position.y=0.432+i*0.017; ring.castShadow=true;
+ ring.userData.part=pFerrite; pFerrite.group.add(ring);
+}
+var pPoles=part("3 · Steel pole pieces","Sector-divided pole pieces shaping catch field; electrodes share arrest load with magnets.",[0,0.17,0]);
+for(var j=0;j<8;j++){
+ var a=j/8*Math.PI*2;
+ var seg=box(pPoles,0.055,0.05,0.028,Math.cos(a)*0.122,0.415,Math.sin(a)*0.122,MAT.steel);
+ seg.rotation.y=-a;
+}
+// 4 chamber housing
+var pChamber=part("4 · Chamber housing Ø280 mm","Pressure-rated housing, RF shielded. Bore Ø180 mm (7.1 in). Housing skin <120 °C.",[0,0.10,0]);
+cyl(pChamber,0.14,0.14,0.24,0,0.34,0,MAT.steelShell,48,true);
+cyl(pChamber,0.145,0.145,0.016,0,0.462,0,MAT.darkSteel,48);
+cyl(pChamber,0.145,0.145,0.016,0,0.222,0,MAT.darkSteel,48);
+// 5 liner
+var pLiner=part("5 · Alumina liner + insulation","Ceramic liner + ceramic-fibre insulation keep heat in plasma, protect housing and magnets.",[0,0.05,0]);
+cyl(pLiner,0.108,0.108,0.20,0,0.345,0,MAT.ceramic,44,true);
+// 7 return annulus (visual ring + down arrows as small cones)
+var pReturn=part("7 · Return annulus","Slow return flow outside the bore completes the loop: centre up fast, outside down slow.",[0,0.02,0]);
+cyl(pReturn,0.096,0.096,0.19,0,0.345,0,std(0x2b6ea8,0.4,0.2,{transparent:true,opacity:0.28,side:THREE.DoubleSide}),40,true);
+// 6 plasma
+var pPlasma=part("6 · Plasma column Ar + 3% H₂","Sealed 1 atm. Microwave-accelerated electrons drag gas up the bore; catch arrests flow → thrust. Intensity follows throttle.",[0,0,0]);
+var plasmaMat=new THREE.MeshBasicMaterial({color:0x54f0d0,transparent:true,opacity:0.55,blending:THREE.AdditiveBlending,depthWrite:false});
+var plasma=cyl(pPlasma,0.082,0.082,0.20,0,0.345,0,plasmaMat,36,true);
+plasma.castShadow=false;
+var plasmaCore=cyl(pPlasma,0.038,0.038,0.20,0,0.345,0,
+ new THREE.MeshBasicMaterial({color:0xd8fff4,transparent:true,opacity:0.75,blending:THREE.AdditiveBlending,depthWrite:false}),24,true);
+plasmaCore.castShadow=false;
+// rising particles
+var pCount=260,pPos=new Float32Array(pCount*3),pSeed=[];
+for(var q=0;q<pCount;q++){pSeed.push(Math.random());}
+var pGeo=new THREE.BufferGeometry(); pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));
+var particles=new THREE.Points(pGeo,new THREE.PointsMaterial({color:0x9ffce4,size:0.006,transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false}));
+pPlasma.group.add(particles);
+// 10 launcher
+var pLauncher=part("10 · Launcher / waveguide stub","2.45 GHz compact coaxial launcher into chamber base. Wavelength 122 mm sets its scale.",[0,-0.06,0]);
+cyl(pLauncher,0.055,0.028,0.07,0,0.185,0,MAT.copper,32);
+cyl(pLauncher,0.012,0.012,0.05,0,0.145,0,MAT.gold,16);
+// 8 GaN modules + 9 cold plates
+var pGaN=part("8 · GaN modules 2×500 W","Solid-state 2.45 GHz, 50 V, phase control, ms throttle for steering. Tj 175 °C nominal / 225 °C max.",[-0.16,-0.02,0]);
+var pCold=part("9 · Cold plates (hot loop)","110 °C nominal / 150 °C max pressurised loop. GaN efficiency, not E-Cat, sizes cooling.",[0.16,-0.02,0]);
+var ganMeshes=[],coldMeshes=[];
+[-0.095,0.095].forEach(function(x){
+ ganMeshes.push(box(pGaN,0.13,0.055,0.16,x,0.175,0,MAT.darkSteel));
+ for(var f=0;f<6;f++) box(pGaN,0.13,0.006,0.012,x,0.207,-0.06+f*0.024,MAT.steel);
+ coldMeshes.push(box(pCold,0.14,0.016,0.17,x,0.14,0,MAT.copper));
+});
+// 11 E-Cat
+var pEcat=part("11 · E-Cat 2 kW† / battery substitute","Vendor claim 250×150×200 mm, 3 kg, ≤60 °C. Same-envelope battery/PSU module for metered tests.",[-0.13,-0.10,0]);
+box(pEcat,0.20,0.11,0.15,-0.045,0.065,0,MAT.ecat);
+box(pEcat,0.20,0.012,0.15,-0.045,0.124,0,MAT.teal);
+for(var e=0;e<5;e++) cyl(pEcat,0.016,0.016,0.008,-0.115+e*0.035,0.065,0.079,MAT.teal,20).rotation.x=Math.PI/2;
+// 12 converter
+var pConv=part("12 · DC-DC converter","48 V bus standard (27 A at nominal). 800 V ship backbone only beyond ~24 Bricks.",[0.14,-0.10,0]);
+box(pConv,0.10,0.11,0.15,0.105,0.065,0,MAT.darkSteel);
+for(var v=0;v<5;v++) box(pConv,0.008,0.09,0.13,0.07+v*0.018,0.065,0,MAT.steel);
+// 13 radiators
+var pRad=part("13 · Radiators + fans ×2","Air: ~0.29 m² total. Space: 0.71 m² at nominal (hot loop). Fans ~290 m³/h at full heat.",[0,0,0]);
+var radMeshes=[];
+[-0.185,0.185].forEach(function(x){
+ radMeshes.push(box(pRad,0.02,0.30,0.26,x,0.24,0,MAT.darkSteel));
+ for(var r2=0;r2<12;r2++) box(pRad,0.026,0.008,0.26,x,0.105+r2*0.025,0,MAT.steel);
+ var fan=cyl(pRad,0.055,0.055,0.014,x+(x<0?-0.016:0.016),0.24,0,MAT.panel,28);
+ fan.rotation.z=Math.PI/2;
+});
+pRad.explode.set(0,0,0); // radiators split via children offsets below
+pRad.group.children.forEach(function(m){m.userData.baseX=m.position.x;});
+// 14 coolant QDs + hoses
+var pCool=part("14 · Coolant QDs + hoses","Dripless blind-mate quick-disconnects, 2 L/min, hot loop 110 °C nominal. 48 V + data blind-mate alongside.",[0,-0.04,-0.20]);
+function hose(x1,y1,z1,x2,y2,z2,mat){
+ var curve=new THREE.CatmullRomCurve3([
+  new THREE.Vector3(x1,y1,z1),
+  new THREE.Vector3((x1+x2)/2,y1-0.03,(z1+z2)/2-0.03),
+  new THREE.Vector3(x2,y2,z2)]);
+ var m=new THREE.Mesh(new THREE.TubeGeometry(curve,20,0.009,10),mat);
+ m.castShadow=true;m.userData.part=pCool;pCool.group.add(m);return m;
+}
+hose(-0.095,0.14,-0.08,-0.06,0.05,-0.17,MAT.blue);
+hose(0.095,0.14,-0.08,0.06,0.05,-0.17,MAT.red);
+hose(-0.16,0.10,0,-0.095,0.135,-0.05,MAT.blue);
+hose(0.16,0.10,0,0.095,0.135,-0.05,MAT.red);
+[-0.06,0.06].forEach(function(x,i){
+ var qd=cyl(pCool,0.018,0.018,0.035,x,0.05,-0.175,i?MAT.red:MAT.blue,20);
+ qd.rotation.x=Math.PI/2;
+});
+box(pCool,0.07,0.045,0.02,0,0.115,-0.172,MAT.gold); // 48V blind-mate
+// 15 controls
+var pCtrl=part("15 · Controls / sensors / igniter","CAN-FD/Ethernet, interlocks kill RF <10 ms. Chamber P/T, RF fwd/reflected, coolant ΔT, load cell.",[0,-0.16,0.10]);
+box(pCtrl,0.16,0.03,0.10,0,0.018,0.09,std(0x14532d,0.55,0.3));
+for(var ch=0;ch<6;ch++) box(pCtrl,0.02,0.008,0.02,-0.06+ch*0.024,0.037,0.09,MAT.darkSteel);
+var ledMat=new THREE.MeshBasicMaterial({color:0x54ff9a});
+for(var ld=0;ld<4;ld++){var led=box(pCtrl,0.008,0.004,0.008,-0.05+ld*0.03,0.036,0.125,ledMat);led.castShadow=false;}
+
+// record bases
+parts.forEach(function(p){p.base.copy(p.group.position);});
+
+var centreMark=new THREE.Mesh(new THREE.SphereGeometry(0.008,16,12),new THREE.MeshBasicMaterial({color:0xffd166,depthTest:false,transparent:true,opacity:0.9}));
+centreMark.position.set(0,0.26,0);centreMark.renderOrder=30;scene.add(centreMark);
+
+// ---------- labels ----------
+var labelGroup=new THREE.Group(); scene.add(labelGroup);
+function makeLabel(text){
+ var cv=document.createElement('canvas');cv.width=512;cv.height=80;
+ var g=cv.getContext('2d');
+ g.fillStyle='rgba(6,16,28,0.82)';g.beginPath();
+ if(g.roundRect)g.roundRect(4,8,504,64,14);else g.rect(4,8,504,64);
+ g.fill();g.strokeStyle='#ffd166';g.lineWidth=3;g.stroke();
+ g.fillStyle='#eaf4ff';g.font='bold 30px system-ui';g.textAlign='center';g.textBaseline='middle';
+ g.fillText(text,256,42);
+ var tex=new THREE.CanvasTexture(cv);
+ var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,transparent:true}));
+ sp.scale.set(0.24,0.038,1);sp.renderOrder=20;return sp;
+}
+var labelDefs=[
+ [pPlate,"1 Thrust plate",0.30,0.53],[pFerrite,"2 Ferrite catch",-0.30,0.46],
+ [pChamber,"4 Chamber Ø280",0.31,0.36],[pPlasma,"6 Plasma Ø180 bore",-0.31,0.33],
+ [pGaN,"8 GaN 2×500W",-0.30,0.19],[pEcat,"11 E-Cat 2kW†",-0.29,0.07],
+ [pConv,"12 Converter 48V",0.29,0.07],[pRad,"13 Radiators",0.32,0.27],
+ [pCool,"14 Coolant QDs",0.27,0.02]
+];
+var labels=labelDefs.map(function(d){
+ var sp=makeLabel(d[1]);sp.position.set(d[2],d[3],0);
+ sp.userData.part=d[0];sp.userData.baseY=d[3];
+ labelGroup.add(sp);
+ var lg=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(d[2]*0.55,d[3],0),new THREE.Vector3(d[2],d[3],0)]);
+ var ln=new THREE.Line(lg,new THREE.LineBasicMaterial({color:0xffd166,transparent:true,opacity:0.65}));
+ labelGroup.add(ln);
+ return {sp:sp,ln:ln,part:d[0],baseY:d[3]};
+});
+
+// ---------- camera controls (orbit / zoom / pan) ----------
+var target=new THREE.Vector3(0,0.25,0),sph={r:1.55,th:0.75,ph:1.13};
+var HOME={r:1.55,th:0.75,ph:1.13,tx:0,ty:0.25,tz:0};
+function applyCam(){
+ sph.ph=Math.max(0.12,Math.min(1.52,sph.ph));sph.r=Math.max(0.35,Math.min(9,sph.r));
+ camera.position.set(
+  target.x+sph.r*Math.sin(sph.ph)*Math.sin(sph.th),
+  target.y+sph.r*Math.cos(sph.ph),
+  target.z+sph.r*Math.sin(sph.ph)*Math.cos(sph.th));
+ camera.lookAt(target);
+}
+function fitView(){
+ // Fixed centre of rotation: middle of the Brick itself, always screen-centre.
+ target.set(0,0.26,0);
+ var radius=0.42+0.38*explodeF; // grows when exploded so all parts fit
+ var vFov=camera.fov*Math.PI/180;
+ var hFov=2*Math.atan(Math.tan(vFov/2)*camera.aspect);
+ var fitFov=Math.min(vFov,hFov);
+ sph.r=(radius/Math.sin(fitFov/2))*1.05;
+ applyCam();
+}
+document.getElementById('fitBtn').addEventListener('click',fitView);
+document.getElementById('zoomOut').addEventListener('click',function(){sph.r*=1.35;applyCam();});
+document.getElementById('zoomIn').addEventListener('click',function(){sph.r/=1.35;applyCam();});
+canvas.addEventListener('dblclick',fitView);
+var drag=null,pinchD=0;
+canvas.addEventListener('pointerdown',function(e){
+ canvas.setPointerCapture(e.pointerId);
+ drag={x:e.clientX,y:e.clientY,btn:e.button,moved:0};
+});
+canvas.addEventListener('pointermove',function(e){
+ if(!drag)return;
+ var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;
+ if(drag.btn===2||e.shiftKey){
+  var s=sph.r*0.0011;
+  var right=new THREE.Vector3().setFromMatrixColumn(camera.matrix,0);
+  var up=new THREE.Vector3().setFromMatrixColumn(camera.matrix,1);
+  target.addScaledVector(right,-dx*s).addScaledVector(up,dy*s);
+ }else{sph.th-=dx*0.005;sph.ph-=dy*0.005;}
+ applyCam();
+});
+canvas.addEventListener('pointerup',function(e){
+ if(drag&&drag.moved<6)pick(e.clientX,e.clientY);
+ drag=null;
+});
+canvas.addEventListener('wheel',function(e){e.preventDefault();sph.r*=Math.exp(e.deltaY*0.0011);applyCam();},{passive:false});
+canvas.addEventListener('contextmenu',function(e){e.preventDefault();});
+canvas.addEventListener('touchmove',function(e){
+ if(e.touches.length===2){
+  var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+  if(pinchD)sph.r*=pinchD/d;pinchD=d;applyCam();
+ }
+},{passive:true});
+canvas.addEventListener('touchend',function(){pinchD=0;});
+window.addEventListener('keydown',function(e){
+ var k=e.key.toLowerCase(),st=0.03;
+ if(k==='w')target.z-=st;else if(k==='s')target.z+=st;
+ else if(k==='a')target.x-=st;else if(k==='d')target.x+=st;
+ else if(k==='q')target.y+=st;else if(k==='e')target.y-=st;
+ else if(k==='h'){toggleMaster();return;}
+ else return;
+ applyCam();
+});
+
+// ---------- picking ----------
+var ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+function pick(px,py){
+ mouse.set(px/window.innerWidth*2-1,-(py/window.innerHeight)*2+1);
+ ray.setFromCamera(mouse,camera);
+ var hits=ray.intersectObjects(brick.children,true);
+ for(var i=0;i<hits.length;i++){
+  var p=hits[i].object.userData.part;
+  if(p){showPart(p);return;}
+ }
+}
+function showPart(p){
+ document.getElementById('partName').textContent=p.name;
+ document.getElementById('partSpec').textContent=p.spec;
+ var el=document.getElementById('partInfo');
+ el.style.display='block';
+ document.getElementById('pill-partInfo').style.display='none';
+}
+
+// ---------- UI: explode / transparency / throttle ----------
+var explodeF=0;
+function setExplode(f){
+ explodeF=f;
+ parts.forEach(function(p){
+  p.group.position.copy(p.base).addScaledVector(p.explode,f);
+ });
+ // radiators split sideways, panels fade handled separately
+ pRad.group.children.forEach(function(m){
+  if(m.userData.baseX!==undefined)
+   m.position.x=m.userData.baseX+Math.sign(m.userData.baseX)*0.17*f;
+ });
+ labels.forEach(function(L){
+  var dy=L.part.explode.y*f;
+  L.sp.position.y=L.baseY+dy;
+  var pos=L.ln.geometry.attributes.position;
+  pos.setY(0,L.baseY+dy);pos.setY(1,L.baseY+dy);pos.needsUpdate=true;
+ });
+ document.getElementById('exVal').textContent=Math.round(f*100)+'%';
+}
+document.getElementById('explode').addEventListener('input',function(e){setExplode(e.target.value/100);});
+document.getElementById('transp').addEventListener('input',function(e){
+ var v=e.target.value/100;
+ shellMats.forEach(function(m){m.opacity=1-v;m.depthWrite=v<0.05;});
+ document.getElementById('trVal').textContent=e.target.value+'%';
+});
+function heatColor(tempC){
+ // 40C steel-blue -> 125C amber -> 225C red glow
+ var t=Math.max(0,Math.min(1,(tempC-40)/185));
+ var c=new THREE.Color(0x3a4a55).lerp(new THREE.Color(0xff5a26),t);
+ return c;
+}
+function setPreset(p,btn){
+ preset=p;
+ var btns=document.querySelectorAll('#throttleBtns button');
+ btns.forEach(function(b){b.classList.toggle('on',b.textContent===p.name);});
+ var rows=[
+  ["Setting",p.name],["RF output",p.rf+" W"],["Electrical in",p.elec.toFixed(2)+" kW"],
+  ["Heat to reject",p.heat.toFixed(2)+" kW"],
+  ["Hot loop",p.loop+" °C ("+Math.round(p.loop*9/5+32)+" °F)"],
+  ["GaN junction",p.tj+" °C"],["Ferrite",p.fer+" °C · "+p.flux+"% flux"],
+  ["Thrust predicted*",p.thrust+" kgf ("+Math.round(p.thrust*2.205)+" lbf)"],
+  ["Efficiency",Math.round(p.thrust/p.elec)+" kgf/kW"]
+ ];
+ document.getElementById('readRows').innerHTML=rows.map(function(r){
+  return '<div class="row"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>';}).join('');
+ document.getElementById('readNote').textContent=p.note;
+ // plasma intensity + heat glow
+ var f=p.rf/1000;
+ plasmaMat.opacity=0.16+0.55*f;
+ plasma.scale.set(0.55+0.45*f,1,0.55+0.45*f);
+ plasmaCore.material.opacity=0.25+0.6*f;
+ plasmaLight.intensity=0.25+1.5*f;
+ ganMeshes.concat(coldMeshes).forEach(function(m){
+  m.material=MAT.darkSteel; // shared; glow via emissive clone below
+ });
+ [pGaN,pCold].forEach(function(pp){
+  pp.group.children.forEach(function(m){
+   if(m.material&&m.material.emissive){
+    if(!m.userData.ownMat){m.material=m.material.clone();m.userData.ownMat=true;}
+    m.material.emissive.copy(heatColor(p.tj)).multiplyScalar(0.35*f+0.05);
+   }});
+ });
+ radMeshes.forEach(function(m){
+  if(!m.userData.ownMat){m.material=m.material.clone();m.userData.ownMat=true;}
+  m.material.emissive.copy(heatColor(p.loop)).multiplyScalar(0.30*f+0.04);
+ });
+}
+var tb=document.getElementById('throttleBtns');
+PRESETS.forEach(function(p){
+ var b=document.createElement('button');b.textContent=p.name;
+ b.addEventListener('click',function(){setPreset(p);});
+ tb.appendChild(b);
+});
+var labelsOn=true,spinOn=false;
+document.getElementById('labelBtn').addEventListener('click',function(){
+ labelsOn=!labelsOn;labelGroup.visible=labelsOn;this.classList.toggle('on',labelsOn);
+});
+document.getElementById('spinBtn').addEventListener('click',function(){
+ spinOn=!spinOn;this.classList.toggle('on',spinOn);
+});
+document.getElementById('resetBtn').addEventListener('click',function(){
+ sph={r:HOME.r,th:HOME.th,ph:HOME.ph};target.set(HOME.tx,HOME.ty,HOME.tz);applyCam();
+});
+
+// ---------- panel reduce / master hide ----------
+var panelIds=['info','ctrl','read','partInfo'];
+function collapse(id){
+ document.getElementById(id).style.display='none';
+ document.getElementById('pill-'+id).style.display='block';
+}
+function expand(id){
+ document.getElementById(id).style.display='block';
+ document.getElementById('pill-'+id).style.display='none';
+}
+document.querySelectorAll('.reduce').forEach(function(b){
+ b.addEventListener('click',function(){collapse(b.getAttribute('data-p'));});
+});
+panelIds.forEach(function(id){
+ document.getElementById('pill-'+id).addEventListener('click',function(){expand(id);});
+});
+var masterHidden=false;
+function toggleMaster(){
+ masterHidden=!masterHidden;
+ panelIds.forEach(function(id){
+  if(masterHidden){document.getElementById(id).style.display='none';
+   document.getElementById('pill-'+id).style.display='none';}
+  else if(id!=='partInfo'){expand(id);}
+ });
+ document.getElementById('master').textContent=masterHidden?'Show panels':'Hide all panels';
+}
+document.getElementById('master').addEventListener('click',toggleMaster);
+
+// ---------- WebXR (tabletop) ----------
+var vrBtn=document.getElementById('vrBtn');
+if(navigator.xr&&navigator.xr.isSessionSupported){
+ navigator.xr.isSessionSupported('immersive-vr').then(function(ok){
+  if(!ok)return;
+  vrBtn.style.display='block';
+  vrBtn.addEventListener('click',function(){
+   navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']}).then(function(session){
+    renderer.xr.setReferenceSpaceType('local-floor');
+    renderer.xr.setSession(session);
+    brick.position.set(0,0.75,-0.85); // tabletop in front of viewer
+    session.addEventListener('end',function(){brick.position.set(0,0,0);});
+   }).catch(function(){});
+  });
+ }).catch(function(){});
+}
+
+// ---------- resize + loop ----------
+function resize(){
+ var w=window.innerWidth,h=window.innerHeight;
+ renderer.setSize(w,h,true);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+window.addEventListener('resize',resize);resize();applyCam();
+setPreset(preset);setExplode(0);fitView();
+if(window.innerWidth<820){collapse('info');collapse('ctrl');collapse('read');}
+try{var qp=new URLSearchParams(location.search);
+ if(qp.get('explode')){var ev=+qp.get('explode');document.getElementById('explode').value=ev;setExplode(ev/100);}
+ if(qp.get('transp')){var tv=+qp.get('transp');var ts=document.getElementById('transp');ts.value=tv;ts.dispatchEvent(new Event('input'));}
+ if(qp.get('throttle')){var tp=PRESETS.filter(function(p){return p.name.toLowerCase()===qp.get('throttle').toLowerCase();})[0];if(tp)setPreset(tp);}
+ fitView();
+}catch(e){}
+var clock=new THREE.Clock();
+renderer.setAnimationLoop(function(){
+ var t=clock.getElapsedTime();
+ if(spinOn&&!renderer.xr.isPresenting){sph.th+=0.0035;applyCam();}
+ // plasma flicker + particles
+ var f=preset.rf/1000;
+ plasmaMat.opacity=(0.16+0.55*f)*(0.92+0.08*Math.sin(t*23)+0.04*Math.sin(t*57));
+ var speed=0.25+1.5*f;
+ for(var i=0;i<pCount;i++){
+  var seed=pSeed[i];
+  var yy=0.25+((seed+t*speed*(0.6+seed*0.7))%1)*0.19;
+  var ang=seed*40+t*0.7,rad=0.012+seed*0.055*(0.5+0.5*f);
+  pPos[i*3]=Math.cos(ang)*rad;pPos[i*3+1]=yy;pPos[i*3+2]=Math.sin(ang)*rad;
+ }
+ pGeo.attributes.position.needsUpdate=true;
+ particles.material.opacity=0.25+0.7*f;
+ ledMat.color.setHex(Math.sin(t*4)>0?0x54ff9a:0x1d7a44);
+ renderer.render(scene,camera);
+});
+})();
+</script></body></html>
