@@ -147,9 +147,10 @@ function buildSpider(){var g=new THREE.Group();
  g.add(box(4.4,2.4,3,MAT.orange,0,3.1,0));
  return g;}
 function buildHelios(){var g=new THREE.Group();
- var cab=cyl(2.35,2.35,2.2,MAT.white,0,3.6,0,18);g.add(cab);
- g.add(mesh(new THREE.SphereGeometry(2.35,18,8,0,Math.PI*2,0,Math.PI/2),MAT.steel,0,4.7,0));
- g.add(box(1.1,0.7,0.15,MAT.glass,0,3.9,2.32));
+ var cab=cyl(2.35,2.35,2.2,MAT.white,0,4.1,0,24);g.add(cab);
+ var td=mesh(new THREE.SphereGeometry(2.35,24,10,0,Math.PI*2,0,Math.PI/2),MAT.steel,0,5.2,0);td.scale.y=0.5;g.add(td);
+ var bd=mesh(new THREE.SphereGeometry(2.35,24,10,0,Math.PI*2,Math.PI/2,Math.PI/2),MAT.white,0,3.0,0);bd.scale.y=0.5;g.add(bd);
+ g.add(box(1.1,0.7,0.15,MAT.glass,0,4.4,2.32));
  var tank=cyl(2.25,2.25,1.9,MAT.teal,0,1.95,0,18);g.add(tank);
  g.add(mesh(new THREE.SphereGeometry(2.25,18,8,0,Math.PI*2,0,Math.PI/2),MAT.teal,0,2.9,0));
  var bell=mesh(new THREE.ConeGeometry(0.85,1.7,14,1,true),MAT.dark,0,0.55,0);bell.rotation.x=Math.PI;g.add(bell);
@@ -179,8 +180,8 @@ var DEFS=[
  {id:'spider',name:'Cargo Spider',sub:'18.35 m across bells · ~122.5 t',build:buildSpider,maxDim:18.35,foot:18.35,h:11,
   info:'<b>Cargo Spider</b><br>18.35 m across engine bells · Ø7.0 m tanks · ~122.5 t cargo landed (Register 25)',
   home:[-46,0,26],tableY:0},
- {id:'helios',name:'Helios Lander',sub:'cabin 4.7 m · 4 crew',build:buildHelios,maxDim:6.4,foot:6.4,h:7,
-  info:'<b>Helios-Style Lander</b><br>Cabin 4.7 m wide · 4 crew, 10 days · tank 4.5 × 1.9 m · Δv 4,130 m/s with 15 t propellant',
+ {id:'helios',name:'Helios Lander',sub:'Ø4.7 m domed cylinder cabin · 4 crew',build:buildHelios,maxDim:6.4,foot:6.4,h:7,
+  info:'<b>Helios-Style Lander</b><br>Cabin Ø4.7 m cylinder, domed top & bottom · 4 crew, 10 days · tank 4.5 × 1.9 m · Δv 4,130 m/s with 15 t propellant',
   home:[-20,0,34],tableY:0},
  {id:'tunnel',name:'Coil Haul Tunnel',sub:'3.66 m bore · 30 m section shown',build:buildTunnel,maxDim:30,foot:30,h:3.66,
   info:'<b>Coil Haul Tunnel section</b><br>3.66 m bore · 30 m of the 610 m level loop shown · liner 7.0 t/m · ~1 kW haulage',
