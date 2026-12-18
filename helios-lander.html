@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Helios-Style Lander — Two-Dome Tank VR v1 (17 Dec 2026)</title>
+<title>Helios-Style Lander — Common-Dome Tank VR v3 (17 Dec 2026)</title>
 <style>
  html,body{margin:0;height:100%;overflow:hidden;background:#04060a;font-family:system-ui,-apple-system,sans-serif;color:#eaf4ff}
  #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -57,8 +57,8 @@
 <button id="vrBtn">ENTER VR</button>
 
 <div class="panel" id="info"><button class="reduce" data-p="info" aria-label="Reduce info panel">–</button>
-<h1>Helios-Style Lander — Two-Dome Tank <span class="gold">VR v2</span></h1>
-<p>Cabin <b class="gold">Ø4.7 m (15.4 ft)</b> cylinder, domed top &amp; bottom, <b class="gold">2.2 m (7.2 ft)</b> wall section · <b class="gold">4 crew, 10 days</b> · tank <b class="gold">4.5 × 1.9 m (14.8 × 6.2 ft)</b> · <b class="gold">1 × Deneb</b> engine · oxygen + methane</p>
+<h1>Helios-Style Lander — Two-Dome Tank <span class="gold">VR v3</span></h1>
+<p>Cabin <b class="gold">Ø4.7 m (15.4 ft)</b> cylinder, domed top &amp; bottom, <b class="gold">2.2 m (7.2 ft)</b> wall section · <b class="gold">4 crew, 10 days</b> · common-dome tank <b class="gold">Ø4.5 × 1.9 m tall (14.8 × 6.2 ft)</b>, methane over oxygen · <b class="gold">1 × Deneb</b> engine · oxygen + methane</p>
 <p>Loaded without main fuel <b class="gold">7.4 t (16,300 lb)</b> · shown with <b class="gold">15 t</b> propellant · Δv <b class="gold">4,130 m/s (13,600 ft/s)</b> · refuel at L1 required. Weights are estimates — concept view.</p>
 <p class="hint">Drag to orbit around the gold centre dot · pinch / wheel zoom · right-drag pan · W A S D move · tap a part for its spec. Derived &amp; assumed items are labelled — see Sources &amp; assumptions.</p></div>
 
@@ -90,14 +90,16 @@
 <div class="row"><span>Tank fill O₂ / CH₄</span><b id="rFill">100% / 100%</b></div>
 <div class="row"><span>Loaded, no main fuel</span><b>7.4 t · 16,300 lb</b></div>
 <div class="row"><span>Crew / endurance</span><b>4 · 10 days</b></div>
+<div class="row"><span>Overall height (derived)</span><b>≈7.7 m · 25.3 ft</b></div>
 <p class="hint">Δv from rocket equation with <b>derived</b> v<sub>e</sub> ≈ 3,729 m/s (I<sub>sp</sub> ≈ 380 s) — see Sources. Source Δv at 15 t: 4,130 m/s (13,600 ft/s).</p></div>
 
 <div class="panel" id="sources"><button class="reduce" data-p="sources" aria-label="Reduce sources panel">–</button>
 <h2>Sources &amp; assumptions</h2>
 <p><b class="gold">Source spec only</b> (Helios-Style Lander — Two-Dome Tank): cabin 4.7 m (15.4 ft) wide, 2.2 m (7.2 ft) walls; 4 crew, 10 days; tank 4.5 × 1.9 m (14.8 × 6.2 ft); 1 × Deneb engine; loaded without main fuel 7.4 t (16,300 lb); shown 15 t propellant; Δv 4,130 m/s (13,600 ft/s) with 15 t; refuel at L1 required; oxygen + methane; weights are estimates, concept view.</p>
 <p><b class="gold">Derived (labelled):</b> rocket equation m₀ = 22.4 t, m<sub>f</sub> = 7.4 t, ln(m₀/m<sub>f</sub>) = 1.108, so v<sub>e</sub> ≈ 3,729 m/s and I<sub>sp</sub> ≈ 380 s. The propellant slider uses this derived v<sub>e</sub>.</p>
-<p><b class="gold">Assumed geometry (labelled):</b> tank third dimension ≈ 3.4 m (11.2 ft) as a rounded two-lobe tank — oxygen lobe / methane lobe; cabin read as Ø4.7 m cylinder (Todd, 17 Dec 2026) with 2:1 elliptical domes top and bottom, 1.18 m (3.9 ft) deep each; floor at base of cylinder, ceiling 2.2 m (7.2 ft) at wall rising to 3.38 m (11.1 ft) at centre; pressurized underfloor void 1.18 m deep at centre tapering to the edge (storage/tanks, floor access hatch); floor area ≈ 17.3 m² (186 ft²), pressurized volume ≈ 65 m³ (2,300 ft³) — derived from the stated geometry; leg span, interior layout, RCS, radiators, dish, docking port, ladder and all surface detail are assumed for this concept view.</p>
-<p><b class="gold">Open item — tank volume:</b> a simple capsule 4.5 m long × Ø1.9 m is ≈ 11 m³, versus ≈ 18 m³ needed for 15 t of LOX/CH₄ at typical mixture ratio and densities (assumptions labelled). The two-lobe shape shown (≈ 3.4 m deep) goes part-way; the figures are <b>not</b> silently resolved here.</p>
+<p><b class="gold">Tank (Todd, 17 Dec 2026 + V4 evidence):</b> cylindrical tank filling the width of the circular cabin, part-of-sphere domes, common dome between methane (top) and oxygen (below) — the same arrangement as the V4 Cargo Spider central tank column drawing (14 Nov 2026: methane upper, oxygen lower, common bulkhead). Caption “tank 4.5 × 1.9 m” is read as Ø4.5 m (14.8 ft) diameter × 1.9 m (6.2 ft) tall. Docking port centred on top of the cabin dome per Todd; port size assumed.</p>
+<p><b class="gold">Assumed geometry (labelled):</b> cabin Ø4.7 m cylinder with 2:1 elliptical domes top and bottom, 1.18 m (3.9 ft) deep each; floor at base of cylinder, ceiling 2.2 m (7.2 ft) at wall rising to 3.38 m (11.1 ft) at centre; pressurized underfloor void 1.18 m deep at centre; floor area ≈ 17.3 m² (186 ft²), pressurized volume ≈ 65 m³ (2,300 ft³), overall height ≈ 7.7 m (25.3 ft) — derived. Tank dome depth 0.50 m (1.6 ft) each end and common-dome rise 0.35 m (1.1 ft) are assumed to fit the 1.9 m height; leg span, interior layout, RCS, radiators, dish, ladder and surface detail are assumed for this concept view.</p>
+<p><b class="gold">Tank volume check (derived):</b> Ø4.5 × 1.9 m tank ≈ 22.4 m³ (791 ft³) total — methane compartment ≈ 8.8 m³, oxygen ≈ 13.6 m³ with the assumed common dome. 15 t of LOX/CH₄ at an assumed O/F ≈ 3.6 and typical densities (LOX 1,140, CH₄ 422 kg/m³) is ≈ 18.0 m³, so the tank closes with ≈ 20% ullage. Mixture ratio and densities are assumptions, not source figures.</p>
 <p>Earth and stars are a backdrop, not to scale. No figures beyond the source spec have been invented; anything else is marked derived or assumed.</p></div>
 
 <div class="panel" id="partInfo"><button class="reduce" data-p="partInfo" aria-label="Reduce part panel">–</button>
@@ -387,55 +389,74 @@ earthGlow.position.copy(earth.position);earthGlow.scale.set(38,38,1);scene.add(e
 
 /* ---------- lander ----------
    Source: cabin 4.7 m wide, 2.2 m walls; tank 4.5 x 1.9 m; 1 x Deneb.
-   Assumed (labelled): cabin depth 3.6 m, tank depth ~3.4 m two-lobe,
+   Tank per Todd + V4: Ø4.5x1.9 common-dome, CH4 top / O2 below.
    leg span, roof, interior, RCS, radiators, dish, docking, ladder. */
 var vehicle=new THREE.Group(); world.add(vehicle);
 var body=new THREE.Group(); vehicle.add(body);      /* compresses on touchdown */
 var legGroup=new THREE.Group(); vehicle.add(legGroup);
 var labelAnchors=[];
 
-/* ----- two-dome tank: O2 lobe front (+Z), CH4 lobe rear (-Z) ----- */
+/* ----- common-dome tank (Todd 17 Dec 2026 + V4 Cargo Spider column):
+   cylindrical, fills cabin width Ø4.5 m, 1.9 m tall, part-of-sphere domes,
+   methane TOP, oxygen BELOW, common dome between bulging up into methane.
+   Tank y 1.00-2.90: bottom dome 1.00-1.50, barrel 1.50-2.40, top dome 2.40-2.90.
+   Common-dome rim y 1.95, apex 2.30 (rise 0.35 m assumed). ----- */
 var tankGroup=new THREE.Group(); body.add(tankGroup);
-function lobe(zPos,mat,fillColor,part){
-  var g=new THREE.Group(); g.position.set(0,1.95,zPos); tankGroup.add(g);
-  var barrel=cyl(g,0.95,0.95,2.6,0,0,0,mat,part,40); barrel.rotation.z=Math.PI/2;
-  sph(g,0.95,-1.3,0,0,mat,part); sph(g,0.95,1.3,0,0,mat,part);
-  [-1.3,1.3].forEach(function(x){
-    var ring=add(g,new THREE.Mesh(new THREE.TorusGeometry(0.955,0.035,10,44),MAT.steel),x,0,0,part);
-    ring.rotation.y=Math.PI/2;
-  });
-  [0].forEach(function(x){
-    var band=add(g,new THREE.Mesh(new THREE.TorusGeometry(0.955,0.028,10,44),MAT.darkMetal),x,0,0,part);
-    band.rotation.y=Math.PI/2;
-  });
-  /* fill-level inner volume (animated by propellant slider) */
-  var fillG=new THREE.Group(); g.add(fillG);
-  var fillMat=new THREE.MeshStandardMaterial({color:fillColor,roughness:0.25,metalness:0.1,
-    transparent:true,opacity:0.88,emissive:fillColor,emissiveIntensity:0.28});
-  var fb=cyl(fillG,0.86,0.86,2.45,0,0,0,fillMat,part,32); fb.rotation.z=Math.PI/2; fb.castShadow=false;
-  var f1=sph(fillG,0.86,-1.22,0,0,fillMat,part); f1.castShadow=false;
-  var f2=sph(fillG,0.86,1.22,0,0,fillMat,part); f2.castShadow=false;
-  return {group:g,fill:fillG};
+var TANK_R=2.25;
+function capMesh(r,h,mat,part){
+  /* spherical cap: rim radius r, depth h, apex up, rim at local y=0 */
+  var R=(r*r+h*h)/(2*h), th=Math.asin(r/R);
+  var m=new THREE.Mesh(new THREE.SphereGeometry(R,56,20,0,Math.PI*2,0,th),mat);
+  m.position.y=-(R-h); m.userData.part=part; partMeshes.push(m);
+  m.castShadow=true; m.receiveShadow=true;
+  var g=new THREE.Group(); g.add(m); return g;
 }
-var o2Lobe =lobe( 0.75,MAT.frost,0x2e8fe0,'tankO2');   /* frosted cryo lobe */
-var ch4Lobe=lobe(-0.75,MAT.foil ,0xe09a2e,'tankCH4');  /* foil-insulated lobe */
-explodable(o2Lobe.group,0,0.15,1.15);
-explodable(ch4Lobe.group,0,0.15,-1.15);
-decal(o2Lobe.group,decalTex('OXYGEN','LOX','#123a5c'),1.9,0.475,0,0.12,0.955,0);
-decal(ch4Lobe.group,decalTex('METHANE','CH4','#3a2408'),1.9,0.475,0,0.12,-0.955,Math.PI);
-decal(o2Lobe.group,cautionTex,1.4,0.18,0,-0.55,0.80,0,0.5);
-/* tank saddle / thrust frame */
+function tankRing(parent,y,mat,tubeR){
+  var ring=add(parent,new THREE.Mesh(new THREE.TorusGeometry(TANK_R+0.012,tubeR||0.04,10,64),mat),0,y,0,'frame');
+  ring.rotation.x=Math.PI/2; return ring;
+}
+/* methane compartment (upper): barrel 1.95-2.40 + top dome */
+var ch4G=new THREE.Group(); tankGroup.add(ch4G);
+cyl(ch4G,TANK_R,TANK_R,0.45,0,2.175,0,MAT.foil,'tankCH4',56);
+var ch4Dome=capMesh(TANK_R,0.50,MAT.foil,'tankCH4'); ch4Dome.position.y=2.40; ch4G.add(ch4Dome);
+tankRing(ch4G,2.40,MAT.steel); tankRing(ch4G,1.95,MAT.orange,0.05);
+/* oxygen compartment (lower): barrel 1.50-1.95 + bottom dome */
+var o2G=new THREE.Group(); tankGroup.add(o2G);
+cyl(o2G,TANK_R,TANK_R,0.45,0,1.725,0,MAT.frost,'tankO2',56);
+var o2Dome=capMesh(TANK_R,0.50,MAT.frost,'tankO2'); o2Dome.position.y=1.50; o2Dome.rotation.x=Math.PI; o2G.add(o2Dome);
+tankRing(o2G,1.50,MAT.steel);
+/* common dome between them, bulging up into the methane */
+var commonG=new THREE.Group(); tankGroup.add(commonG);
+var commonMat=std({color:0xc8d2da,roughness:0.35,metalness:0.85,side:THREE.DoubleSide});
+var commonDome=capMesh(TANK_R-0.02,0.35,commonMat,'tankCH4'); commonDome.position.y=1.95; commonG.add(commonDome);
+tankRing(commonG,1.95,MAT.darkMetal,0.035);
+/* fill volumes (propellant slider): origin at compartment floor, scale Y */
+function fillMat(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.25,metalness:0.1,
+  transparent:true,opacity:0.9,emissive:c,emissiveIntensity:0.3});}
+var ch4Fill=new THREE.Group(); ch4Fill.position.y=1.97; ch4G.add(ch4Fill);
+var cf1=cyl(ch4Fill,2.12,2.12,0.43,0,0.215,0,fillMat(0xe09a2e),'tankCH4',48); cf1.castShadow=false;
+var cf2=capMesh(2.12,0.44,fillMat(0xe09a2e),'tankCH4'); cf2.position.y=0.43; ch4Fill.add(cf2);
+var o2Fill=new THREE.Group(); o2Fill.position.y=1.03; o2G.add(o2Fill);
+var of1=capMesh(2.12,0.44,fillMat(0x2e8fe0),'tankO2'); of1.position.y=0.44; of1.rotation.x=Math.PI; o2Fill.add(of1);
+var of2=cyl(o2Fill,2.12,2.12,0.48,0,0.68,0,fillMat(0x2e8fe0),'tankO2',48); of2.castShadow=false;
+var o2Lobe={group:o2G,fill:o2Fill}, ch4Lobe={group:ch4G,fill:ch4Fill};
+explodable(ch4G,0,0.95,0);
+explodable(commonG,0,0.35,0);
+explodable(o2G,0,-0.5,0);
+decal(ch4G,decalTex('METHANE','CH4 · UPPER','#3a2408'),1.9,0.475,0,2.18,TANK_R+0.015,0);
+decal(o2G,decalTex('OXYGEN','LOX · LOWER','#123a5c'),1.9,0.475,0,1.72,TANK_R+0.015,0);
+decal(o2G,cautionTex,1.4,0.18,0,1.28,2.02,0,0.55);
+/* tank saddle / thrust frame: rings + struts around the tank */
 var frame=new THREE.Group(); body.add(frame);
-box(frame,3.4,0.22,2.6,0,2.92,0,MAT.darkMetal,'frame');
-box(frame,3.0,0.18,2.2,0,1.06,0,MAT.darkMetal,'frame');
-[[-1.5,-1.1],[1.5,-1.1],[-1.5,1.1],[1.5,1.1]].forEach(function(p){
-  strut(frame,new THREE.Vector3(p[0],1.1,p[1]),new THREE.Vector3(p[0]*0.92,2.9,p[1]*0.92),0.055,MAT.steel,'frame');
-});
-explodable(frame,0,-0.25,0);
+tankRing(frame,2.92,MAT.darkMetal,0.07); tankRing(frame,1.02,MAT.darkMetal,0.07);
+for(var fi=0;fi<8;fi++){var fa=fi/8*Math.PI*2+0.39;
+  strut(frame,new THREE.Vector3(Math.sin(fa)*2.32,1.05,Math.cos(fa)*2.32),
+              new THREE.Vector3(Math.sin(fa)*2.32,2.9,Math.cos(fa)*2.32),0.045,MAT.steel,'frame');}
+explodable(frame,0,0,0);
 
 /* ----- cabin: Ø4.7 m cylinder, 2.2 m wall section, dome top + dome bottom
    (Todd 17 Dec 2026: cylinder better for pressure containment than a box) ----- */
-var cabin=new THREE.Group(); body.add(cabin);
+var cabin=new THREE.Group(); cabin.position.y=1.05; body.add(cabin); /* bottom dome rests on tank top */
 var cabinShell=new THREE.Group(); cabin.add(cabinShell);
 var CAB_R=2.35, CAB_Y0=3.0, CAB_Y1=5.2;   /* wall section 2.2 m */
 cyl(cabinShell,CAB_R,CAB_R,2.2,0,4.1,0,MAT.hull,'cabin',56);
@@ -454,8 +475,8 @@ var roof=add(roofG,new THREE.Mesh(new THREE.SphereGeometry(CAB_R,56,28,0,Math.PI
 roof.scale.y=0.5;   /* 2:1 elliptical dome, depth 1.18 m */
 var botDome=add(cabinShell,new THREE.Mesh(new THREE.SphereGeometry(CAB_R,56,28,0,Math.PI*2,Math.PI/2,Math.PI/2),MAT.hull),0,CAB_Y0,0,'cabin');
 botDome.scale.y=0.5;  /* 2:1 elliptical dome, depth 1.18 m; pressurized underfloor void below cabin floor */
-explodable(roofG,0,1.5,0);
-explodable(cabinShell,0,0.65,0);
+explodable(roofG,0,1.25,0);
+explodable(cabinShell,0,0.7,0);
 /* windows around the cylinder, tangent to the wall */
 function windowUnit(parent,x,y,z,ry,w){
   var g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;parent.add(g);
@@ -493,13 +514,13 @@ for(var wi=0;wi<3;wi++){var sp=box(hatchG,0.32,0.035,0.03,0,-0.14,0.11,MAT.orang
 /* ladder from hatch down past the tank (assumed) */
 var ladderG=new THREE.Group(); body.add(ladderG);
 [-0.26,0.26].forEach(function(x){
-  strut(ladderG,new THREE.Vector3(x,3.55,2.45),new THREE.Vector3(x,0.25,3.05),0.032,MAT.steel,'ladder');
+  strut(ladderG,new THREE.Vector3(x,4.6,2.45),new THREE.Vector3(x,0.25,3.05),0.032,MAT.steel,'ladder');
 });
-for(var ri=0;ri<9;ri++){
-  var t=ri/8,ly=3.35-t*2.95,lz=2.5+t*0.52;
+for(var ri=0;ri<12;ri++){
+  var t=ri/11,ly=4.4-t*3.95,lz=2.5+t*0.52;
   var rung=cyl(ladderG,0.026,0.026,0.52,0,ly,lz,MAT.steel,'ladder',10); rung.rotation.z=Math.PI/2;
 }
-explodable(ladderG,0,0,0.9);
+explodable(ladderG,0,0,1.1);
 
 /* ----- interior (assumed layout, round cabin): seats in arc, bunks rear wall,
    galley/toilet at sides, central aisle — walkable at life size ----- */
@@ -569,7 +590,7 @@ var underfloor=new THREE.Group(); cabin.add(underfloor);
 var floorHatch=cyl(interior,0.42,0.42,0.045,0,3.075,-0.55,MAT.orange,'interior',36);
 var fhRing=add(interior,new THREE.Mesh(new THREE.TorusGeometry(0.42,0.03,10,40),MAT.steel),0,3.09,-0.55,'interior');
 fhRing.rotation.x=Math.PI/2;
-explodable(underfloor,0,-0.55,0);
+explodable(underfloor,0,-0.3,0);
 
 /* ----- Deneb engine (1x, source) with gimbal + plume ----- */
 var engineG=new THREE.Group(); body.add(engineG);
@@ -595,11 +616,11 @@ function plumeCone(r,len,op){
 }
 var plumeOuter=plumeCone(0.62,3.4,0.55), plumeInner=plumeCone(0.34,2.3,0.85);
 plume.visible=false;
-explodable(engineG,0,-0.85,0);
+explodable(engineG,0,-0.4,0);
 /* feed lines: O2 blue, CH4 amber */
-tube(body,[new THREE.Vector3(0.8,1.45,0.75),new THREE.Vector3(0.65,1.15,0.45),new THREE.Vector3(0.3,1.35,0.14)],0.07,MAT.bluePipe,'tankO2');
-tube(body,[new THREE.Vector3(-0.8,1.45,-0.75),new THREE.Vector3(-0.65,1.15,-0.45),new THREE.Vector3(-0.3,1.35,-0.14)],0.07,MAT.amberPipe,'tankCH4');
-tube(body,[new THREE.Vector3(1.9,2.5,0.75),new THREE.Vector3(2.15,3.1,0.9),new THREE.Vector3(2.0,3.8,1.2)],0.045,MAT.steel,'tankO2');
+tube(body,[new THREE.Vector3(0.9,1.25,0.6),new THREE.Vector3(0.6,1.05,0.35),new THREE.Vector3(0.3,1.3,0.14)],0.07,MAT.bluePipe,'tankO2');
+tube(body,[new THREE.Vector3(-1.6,2.1,-1.55),new THREE.Vector3(-1.85,1.4,-1.2),new THREE.Vector3(-0.35,1.25,-0.2)],0.06,MAT.amberPipe,'tankCH4');
+tube(body,[new THREE.Vector3(2.05,1.7,0.95),new THREE.Vector3(2.3,2.6,1.05),new THREE.Vector3(2.05,4.2,1.25)],0.045,MAT.steel,'tankO2');
 
 /* ----- landing legs (assumed span ~6.3 x 4.9 m / 20.7 x 16.1 ft) ----- */
 var legStruts=[];
@@ -609,15 +630,15 @@ var legStruts=[];
   var pad=cyl(padG,0.46,0.52,0.09,0,-0.02,0,MAT.darkMetal,'legs',28);
   cyl(padG,0.16,0.34,0.22,0,0.13,0,MAT.foil,'legs',20);
   decal(padG,cautionTex,0.7,0.12,0,0.035,0.42,0,-0.35);
-  var attach=new THREE.Vector3(s[0]*1.75,2.55,s[1]*1.35);
-  var attach2=new THREE.Vector3(s[0]*1.95,1.25,s[1]*1.45);
+  var attach=new THREE.Vector3(s[0]*1.62,3.35,s[1]*1.55);
+  var attach2=new THREE.Vector3(s[0]*1.62,1.35,s[1]*1.55);
   var main=strut(legGroup,foot.clone().add(new THREE.Vector3(0,0.18,0)),attach,0.085,MAT.foil,'legs');
   var brace=strut(legGroup,foot.clone().add(new THREE.Vector3(0,0.14,0)),attach2,0.05,MAT.steel,'legs');
   var cross=strut(legGroup,new THREE.Vector3(s[0]*2.5,1.35,s[1]*1.95),attach2,0.04,MAT.steel,'legs');
   legStruts.push({mesh:main,a:foot.clone().add(new THREE.Vector3(0,0.18,0)),b:attach,body:true});
   legStruts.push({mesh:brace,a:foot.clone().add(new THREE.Vector3(0,0.14,0)),b:attach2,body:true});
   legStruts.push({mesh:cross,a:new THREE.Vector3(s[0]*2.5,1.35,s[1]*1.95),b:attach2,body:true,mid:true});
-  explodable(padG,s[0]*0.85,-0.05,s[1]*0.7);
+  explodable(padG,s[0]*0.95,0,s[1]*0.8);
 });
 
 /* ----- RCS blocks with puff sprites (assumed) ----- */
@@ -633,17 +654,17 @@ var rcsPuffs=[];
     puff.position.set(d[0]*0.55,d[1]*0.55,d[2]*0.55);puff.scale.set(0.1,0.1,1);
     g.add(puff);rcsPuffs.push({s:puff,phase:idx*1.7+d[0]+d[2]*2+d[1]*3});
   });
-  explodable(g,Math.sign(p[0])*0.8,0.55,Math.sign(p[2])*0.55);
+  explodable(g,Math.sign(p[0])*0.9,0.6,Math.sign(p[2])*0.6);
 });
 
 /* ----- radiators (assumed) ----- */
 [1,-1].forEach(function(s){
-  var g=new THREE.Group();g.position.set(s*2.55,4.35,-0.55);g.rotation.z=s*-0.10;body.add(g);
+  var g=new THREE.Group();g.position.set(s*2.55,5.4,-0.55);g.rotation.z=s*-0.10;body.add(g);
   box(g,0.07,1.7,1.9,0,0,0,MAT.radiator,'radiator');
   box(g,0.1,1.78,0.1,0,0,0.95,MAT.steel,'radiator');
   box(g,0.1,1.78,0.1,0,0,-0.95,MAT.steel,'radiator');
-  tube(body,[new THREE.Vector3(s*2.3,3.7,-0.2),new THREE.Vector3(s*2.55,3.75,-0.5)],0.04,MAT.steel,'radiator');
-  explodable(g,s*1.15,0.25,0);
+  tube(body,[new THREE.Vector3(s*2.3,4.75,-0.2),new THREE.Vector3(s*2.55,4.8,-0.5)],0.04,MAT.steel,'radiator');
+  explodable(g,s*1.3,0.25,0);
 });
 
 /* ----- docking port, dish, antennas (assumed) ----- */
@@ -662,7 +683,7 @@ var dish=add(dishG,new THREE.Mesh(new THREE.SphereGeometry(0.85,36,18,0,Math.PI*
 dish.rotation.x=Math.PI*0.78; dish.rotation.z=0.35;
 strut(dishG,new THREE.Vector3(0,0.5,0),new THREE.Vector3(0.18,1.05,0.42),0.025,MAT.steel,'dish');
 sph(dishG,0.07,0.2,1.08,0.46,MAT.orange,'dish');
-explodable(dishG,-0.5,0.9,-0.4);
+explodable(dishG,-0.6,0.95,-0.5);
 [[1.95,1.35],[2.05,-1.35]].forEach(function(p){
   var ag=new THREE.Group();ag.position.set(p[0],5.18,p[1]);roofG.add(ag);
   cyl(ag,0.016,0.03,1.15,0,0.55,0,MAT.steel,'dish',8);
@@ -685,7 +706,7 @@ function beacon(parent,x,y,z,color,phase){
 beacon(cabinShell,2.48,4.95,1.8,0x38ff7a,0);
 beacon(cabinShell,-2.48,4.95,1.8,0xff4040,1.4);
 beacon(roofG,0,6.25,0,0xffffff,2.6);
-beacon(body,0,1.0,1.85,0xffb03a,0.8);
+beacon(body,0,1.95,2.38,0xffb03a,0.8);
 
 /* ----- landing dust particles ----- */
 var DUST_N=700,dustPos=new Float32Array(DUST_N*3),dustVel=[];
@@ -736,14 +757,15 @@ function makeLabel(text,anchor,offset){
   var dot=new THREE.Mesh(new THREE.SphereGeometry(0.045,12,10),new THREE.MeshBasicMaterial({color:0xffd166,depthTest:false}));
   dot.position.copy(anchor);dot.renderOrder=20;labelGroup.add(dot);
 }
-makeLabel('Cabin 4.7 m · 4 crew',new THREE.Vector3(1.4,4.7,1.8),new THREE.Vector3(1.7,0.75,0.7));
-makeLabel('Oxygen lobe',new THREE.Vector3(-1.2,2.2,1.55),new THREE.Vector3(-1.9,0.55,1.0));
-makeLabel('Methane lobe',new THREE.Vector3(1.5,2.3,-1.55),new THREE.Vector3(1.9,0.7,-0.9));
+makeLabel('Cabin 4.7 m · 4 crew',new THREE.Vector3(1.4,5.75,1.8),new THREE.Vector3(1.7,0.75,0.7));
+makeLabel('Oxygen (lower)',new THREE.Vector3(-1.5,1.65,1.65),new THREE.Vector3(-1.9,0.35,1.0));
+makeLabel('Methane (upper)',new THREE.Vector3(1.5,2.25,1.65),new THREE.Vector3(1.9,0.55,0.9));
+makeLabel('Common dome',new THREE.Vector3(-2.25,1.95,0.4),new THREE.Vector3(-1.85,0.95,0.5));
 makeLabel('1 × Deneb engine',new THREE.Vector3(0.42,0.55,0.42),new THREE.Vector3(1.75,-0.05,1.25));
 makeLabel('Landing leg (assumed)',new THREE.Vector3(3.15,0.35,2.45),new THREE.Vector3(1.15,0.75,0.8));
-makeLabel('Radiator (assumed)',new THREE.Vector3(-2.65,4.6,-0.55),new THREE.Vector3(-1.8,0.7,-0.4));
-makeLabel('Docking port (assumed)',new THREE.Vector3(0,5.95,0),new THREE.Vector3(-1.55,0.85,0.5));
-makeLabel('RCS (assumed)',new THREE.Vector3(2.42,5.1,1.55),new THREE.Vector3(1.65,0.95,0.6));
+makeLabel('Radiator (assumed)',new THREE.Vector3(-2.65,5.65,-0.55),new THREE.Vector3(-1.8,0.7,-0.4));
+makeLabel('Docking port (top)',new THREE.Vector3(0,7.55,0),new THREE.Vector3(-1.7,0.55,0.5));
+makeLabel('RCS (assumed)',new THREE.Vector3(2.42,6.15,1.55),new THREE.Vector3(1.65,0.95,0.6));
 
 /* ---------- state & readouts ---------- */
 var VE=3729; /* DERIVED: 4130 / ln(22.4/7.4) = 3729 m/s, Isp ~380 s */
@@ -763,12 +785,11 @@ function updateProp(){
     var f=Math.max(0.001,p/15);
     l.fill.visible=p>0.02;
     l.fill.scale.set(1,f,1);
-    l.fill.position.y=-0.86*(1-f);
   });
 }
 function updateExplode(){
   var e=state.explode/100;
-  explodables.forEach(function(x){x.o.position.copy(x.b).addScaledVector(x.d,e);});
+  explodables.forEach(function(x){x.o.position.copy(x.b).addScaledVector(x.d,e*2.0);}); /* Todd: separate out much further */
   document.getElementById('exVal').textContent=Math.round(state.explode)+'%';
 }
 function updateTransp(){
@@ -780,20 +801,20 @@ function updateTransp(){
 }
 
 /* ---------- camera orbit (centre fixed mid-screen, gold dot) ---------- */
-var target=new THREE.Vector3(0,2.95,0);
+var target=new THREE.Vector3(0,3.55,0);
 var theta=pNum('az',0.72),phi=pNum('el',1.12),radius=pNum('dist',0);
 var camAnim=null;
 function fitRadius(){
   var aspect=innerWidth/Math.max(1,innerHeight);
-  var vFit=(8.4/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+  var vFit=(9.8/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
   var hFov=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*aspect);
   var hFit=(10.6/2)/Math.tan(hFov/2);
   return Math.max(vFit,hFit)*1.06*(aspect>1.05?1.26:1);
 }
 function centerFit(animate){
-  var to={theta:0.72,phi:1.12,radius:fitRadius(),tx:0,ty:2.95,tz:0};
+  var to={theta:0.72,phi:1.12,radius:fitRadius(),tx:0,ty:3.55,tz:0};
   if(animate)camAnim={t:0,from:{theta:theta,phi:phi,radius:radius,tx:target.x,ty:target.y,tz:target.z},to:to};
-  else{theta=to.theta;phi=to.phi;radius=to.radius;target.set(0,2.95,0);}
+  else{theta=to.theta;phi=to.phi;radius=to.radius;target.set(0,3.55,0);}
 }
 function applyCamera(){
   phi=Math.max(state.inside?0.35:0.12,Math.min(1.62,phi));
@@ -854,15 +875,15 @@ function keyMove(dt){
   if(state.inside){
     var rr=Math.hypot(target.x,target.z);
     if(rr>1.65){target.x*=1.65/rr;target.z*=1.65/rr;}
-    target.y=Math.max(3.45,Math.min(5.0,target.y));
+    target.y=Math.max(4.5,Math.min(6.05,target.y));
   }else target.y=Math.max(0.3,Math.min(9,target.y));
 }
 
 /* ---------- tap-a-part spec cards ---------- */
 var PARTS={
  cabin:['Cabin — cylindrical pressure vessel','Source: 4.7 m (15.4 ft) wide, 2.2 m (7.2 ft) walls, 4 crew for 10 days. Per Todd (17 Dec 2026) the cabin is a Ø4.7 m cylinder with a dome on top and a dome on the bottom — a proper pressure vessel, easier on atmospheric containment than a box. 2:1 elliptical domes 1.18 m deep each; floor at the base of the cylinder, ceiling 2.2 m at the wall rising to 3.38 m (11.1 ft) at centre; pressurized underfloor void below the floor (storage/tanks, floor hatch). Floor area ≈ 17.3 m², pressurized volume ≈ 65 m³ (derived). Use Go inside cabin to stand in it.'],
- tankO2:['Oxygen lobe','Source: tank 4.5 × 1.9 m (14.8 × 6.2 ft), oxygen + methane, shown with 15 t propellant. Third dimension ≈ 3.4 m (11.2 ft) two-lobe shape is assumed — see the open tank-volume item in Sources & assumptions. Blue fill shows the propellant slider level.'],
- tankCH4:['Methane lobe','Source: tank 4.5 × 1.9 m (14.8 × 6.2 ft), oxygen + methane, shown with 15 t propellant. Foil insulation and the two-lobe split are assumed; amber fill follows the propellant slider.'],
+ tankO2:['Oxygen — lower compartment','Common-dome tank Ø4.5 × 1.9 m tall (14.8 × 6.2 ft), filling the cabin width. Oxygen below the common dome, methane above — per Todd (17 Dec 2026) and the V4 Cargo Spider tank-column drawing. Compartment ≈ 13.6 m³ (480 ft³, derived). Blue fill follows the propellant slider; use transparency/explode to see the common dome.'],
+ tankCH4:['Methane — upper compartment','Methane above the common dome, oxygen below, in one Ø4.5 × 1.9 m cylindrical tank with part-of-sphere domes. Compartment ≈ 8.8 m³ (311 ft³, derived); whole tank ≈ 22.4 m³ against ≈ 18.0 m³ for 15 t at assumed O/F 3.6 — see Sources. Amber fill follows the propellant slider.'],
  engine:['Deneb engine','Source: 1 × Deneb. Derived from the source Δv and masses: vₑ ≈ 3,729 m/s, Isp ≈ 380 s (derived, labelled). Bell size and gimbal motion are assumed.'],
  legs:['Landing legs','Assumed geometry: span ≈ 6.3 × 4.9 m (20.7 × 16.1 ft). No leg figures in the source spec. Watch them compress in the landing sequence.'],
  frame:['Thrust frame','Assumed structure tying cabin, tank and engine together. No figures in the source spec.'],
@@ -872,7 +893,7 @@ var PARTS={
  rcs:['RCS blocks','Assumed attitude-control thrusters with puff sprites. No RCS figures in the source spec.'],
  radiator:['Radiators','Assumed heat-rejection panels. No radiator figures in the source spec.'],
  dish:['Dish & antennas','Assumed communications fit. No figures in the source spec.'],
- docking:['Docking port','Assumed. Source states refuel at L1 is required; the port itself is not dimensioned in the spec.']
+ docking:['Docking port — top centre','Centred on top of the cabin dome per Todd (17 Dec 2026), matching the roof docking on the Lunar Flyer / ILT ancestors. Port size assumed; source states refuel at L1 is required.']
 };
 var ray=new THREE.Raycaster();
 function pickPart(cx,cy){
@@ -959,9 +980,9 @@ function setInside(on,instant){
   insideBtn.classList.toggle('on',on);
   if(on){
     state.vrScale='Life-size';vrScaleBtn.textContent='VR: Life-size';
-    if(instant){theta=Math.PI;phi=1.12;radius=2.1;target.set(0,4.0,1.3);camAnim=null;}
+    if(instant){theta=Math.PI;phi=1.12;radius=2.1;target.set(0,5.05,1.3);camAnim=null;}
     else camAnim={t:0,from:{theta:theta,phi:phi,radius:radius,tx:target.x,ty:target.y,tz:target.z},
-             to:{theta:Math.PI,phi:1.12,radius:2.1,tx:0,ty:4.0,tz:1.3}};
+             to:{theta:Math.PI,phi:1.12,radius:2.1,tx:0,ty:5.05,tz:1.3}};
   }else centerFit(true);
   applyVRScale();
 }
@@ -980,7 +1001,7 @@ function applyVRScale(){
     world.scale.set(0.11,0.11,0.11);world.position.set(0,0.95,-1.55);
     earth.visible=earthGlow.visible=false;
   }else if(state.inside){
-    world.scale.set(1,1,1);world.position.set(0,-3.1,0); /* cabin deck = your floor */
+    world.scale.set(1,1,1);world.position.set(0,-4.15,0); /* cabin deck = your floor */
     earth.visible=earthGlow.visible=true;
   }else{
     world.scale.set(1,1,1);world.position.set(0,0,-10);
@@ -1036,7 +1057,7 @@ function updateLanding(dt,time){
     var a=s.a.clone(),b=s.b.clone();
     if(s.mid)a.y+=body.position.y*0.5;
     b.y+=body.position.y;
-    a.x+=Math.sign(a.x)*0.85*e;a.z+=Math.sign(a.z)*0.7*e;
+    a.x+=Math.sign(a.x)*1.9*e;a.z+=Math.sign(a.z)*1.6*e;
     setStrut(s.mesh,a,b);
   });
   updateDust(dt,dustStrength);
@@ -1044,12 +1065,12 @@ function updateLanding(dt,time){
 
 /* ---------- guided tour (source figures only) ---------- */
 var TOUR=[
- ['1 · Helios-style lander','Concept view. Cabin 4.7 m (15.4 ft) wide with 2.2 m (7.2 ft) walls, 4 crew, 10 days. Weights are estimates.',0.72,1.12,0,2.95],
- ['2 · Cabin & crew','Four crew for 10 days. Use shell transparency or the exploded slider to see the assumed interior: 4 seats, bunks, galley, toilet cubicle and screens.',0.25,1.05,0,4.1],
- ['3 · Two-dome tank','Tank 4.5 × 1.9 m (14.8 × 6.2 ft), oxygen + methane, shown with 15 t propellant. The ≈3.4 m third dimension and two-lobe split are assumed — see the open volume item in Sources.',1.85,1.18,0,2.0],
+ ['1 · Helios-style lander','Concept view. Cabin 4.7 m (15.4 ft) wide with 2.2 m (7.2 ft) walls, 4 crew, 10 days. Weights are estimates.',0.72,1.12,0,3.55],
+ ['2 · Cabin & crew','Four crew for 10 days. Use shell transparency or the exploded slider to see the assumed interior: 4 seats, bunks, galley, toilet cubicle and screens.',0.25,1.05,0,5.15],
+ ['3 · Common-dome tank','One cylindrical tank Ø4.5 × 1.9 m tall filling the cabin width: methane on top, oxygen below, common dome between. Drag transparency/explode to see inside — the exploded view now separates much further.',1.85,1.18,0,2.1],
  ['4 · Deneb engine','1 × Deneb. With 15 t, Δv is 4,130 m/s (13,600 ft/s); loaded without main fuel it is 7.4 t (16,300 lb). Derived vₑ ≈ 3,729 m/s (Isp ≈ 380 s), labelled derived.',2.6,1.32,0,1.1],
- ['5 · Propellant & Δv','Drag the propellant slider: gross mass, tank fill and Δv update from the rocket equation with the derived vₑ. Refuel at L1 is required.',-0.9,1.1,0,2.4],
- ['6 · Landing','Assumed leg span ≈ 6.3 × 4.9 m (20.7 × 16.1 ft). Press Landing sequence to watch the descent, plume, dust and leg compression — then explore freely.',0.72,1.12,0,2.95]
+ ['5 · Propellant & Δv','Drag the propellant slider: gross mass, tank fill and Δv update from the rocket equation with the derived vₑ. Refuel at L1 is required; docking port is centred on top of the cabin.',-0.9,1.1,0,3.0],
+ ['6 · Landing','Assumed leg span ≈ 6.3 × 4.9 m (20.7 × 16.1 ft). Press Landing sequence to watch the descent, plume, dust and leg compression — then explore freely.',0.72,1.12,0,3.55]
 ];
 var tourIdx=-1;
 function goTour(i){
@@ -1133,7 +1154,7 @@ state.prop=Math.max(0,Math.min(15,pNum('prop',15)));
 exSlider.value=state.explode;trSlider.value=state.transp;propSlider.value=state.prop;
 if(params.get('labels')==='0'){state.labels=false;labelGroup.visible=false;labelBtn.classList.remove('on');}
 updateProp();updateExplode();updateTransp();
-if(radius>0){target.set(0,2.95,0);}else centerFit(false);
+if(radius>0){target.set(0,3.55,0);}else centerFit(false);
 refreshPanels();
 if(params.get('tour')!==null)goTour(parseInt(params.get('tour'),10)||0);
 if(params.get('land')==='1')startLanding();
